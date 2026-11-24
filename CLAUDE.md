@@ -79,6 +79,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - Every phase has an exit gate in `docs/project-plan.md`. Measure it; don't estimate it. Record numbers in `docs/phaseN-report.md` and `PROGRESS.md`.
 - Performance claims need a benchmark run (`spike/benchmark/` or the app's debug overlay), with the person actually in frame. With nobody in frame the pose detector runs every frame and numbers are not representative.
 - Before asking the user to do something physical (stand in frame, point the camera, plug in the phone), prepare everything first and ask once with clear numbered steps.
+- Without the phone, test with Chrome's fake camera: `FAKE_VIDEO=<clip> node tools/launch.mjs stats 15`. Chrome names the device after the file path, so keep clips in a folder whose name contains `fake` or the app's camera filter rejects them. Test clips of people stay outside the repo.
 - Physical tests must show a live camera preview and start only when the user clicks (`node run.mjs guided <label>`). Never start them on a fixed timer: the user can't see where to point the phone or when to be ready.
 
 ---
