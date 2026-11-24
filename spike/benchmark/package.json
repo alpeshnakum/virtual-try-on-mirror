@@ -1,0 +1,19 @@
+{
+  "name": "phase0-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "bash scripts/setup-assets.sh",
+    "dev": "vite --port 5173 --strictPort",
+    "bench": "node run.mjs bench",
+    "latency": "node run.mjs latency"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3"
+  }
+}

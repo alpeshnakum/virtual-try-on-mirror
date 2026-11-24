@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# downloaded at install time (npm postinstall / scripts/setup-assets.sh)
+**/public/models/
+**/public/wasm/
+
+# test captures may contain people; keep only numeric results
+**/results/*.png
+**/results/*.jpg
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# logs and OS files
+*.log
+.DS_Store
+
+# local tool state
+.claude/settings.local.json

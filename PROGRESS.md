@@ -1,0 +1,102 @@
+# 📋 Implementation Progress Tracker
+
+> 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
+> 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
+> 📅 **Last Updated:** 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+>
+> 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
+
+Legend: `[x]` done · `[~]` in progress · `[ ]` not started
+
+---
+
+## 🧭 Planning (2026-11-23 to 2026-11-24)
+
+- [x] Requirement reviewed (photo-upload AI try-on spec)
+- [x] Feasibility: no NVIDIA GPU on this PC; user wants a totally free setup
+- [x] Photo-based CatVTON attempt started, then stopped (user asked for feasibility first); all of it deleted 2026-11-24
+- [x] Direction changed to **live camera** try-on; options compared (2D overlay / 3D garments / live AI video); **Option A (2D pose-tracked overlay)** chosen: `docs/approach.md`
+- [x] Phase-wise plan v1, then v2 with the user's decisions: `docs/project-plan.md`
+- [x] Decisions: browser app; OPPO phone as webcam over USB; Samsung monitor; 8–10 garments (t-shirts, shirts, hoodies, jackets; half and full sleeve); online images with licenses logged; gestures as main input; back camera
+
+---
+
+## 🔧 Phase 0 — Setup, Camera Pipeline & Feasibility Spike 🚧 In progress
+
+Report: `docs/phase0-report.md`
+
+- [x] Cleanup of photo-approach leftovers (`web/`, `worker/`, ~5 GB model cache); disk 45 GB free
+- [x] Monitor identified: Samsung S22A33x, **22"** 1920×1080 @ 60 Hz (not 36")
+- [x] Chrome 149 uses real Intel UHD 630 WebGL2 (ANGLE), not software fallback
+- [x] Phone: OPPO F21 Pro (CPH2363), Android 14; camera list read (back main = id 0, 64 MP, 1080p @ 30 fps)
+- [x] Pipeline verified: scrcpy 3.3.4 → v4l2loopback `/dev/video0` → Chrome "OPPO Webcam" (Wi-Fi front, USB back)
+- [x] Wi-Fi stability, 10 min: avg 29.8 fps, min 26.0, 2 stalls of ~1 s, battery −2%/6 min, max CPU 56 °C, no throttling
+- [x] Connection decision: **USB** (steadier frame rate, charges the phone)
+- [x] Camera decision: **back main camera, `--camera-id=0`**
+- [x] Benchmark spike built (`spike/benchmark/`): 14 configs (pose lite/full/heavy, GPU/CPU, segmentation, hands, 720p/1080p), latency flash test, stability monitor; models and wasm downloaded by `npm install`
+- [x] Smoke benchmark (nobody in frame, not representative): camera 27.6 fps; pose full GPU 14.5 fps (63 ms avg); pose + seg + hands 9.7 fps (98 ms)
+- [x] Gotchas found and documented in `CLAUDE.md`: stale `/dev/video0` reader blocks scrcpy (monitor fixed to kill its reader); OPPO Camera app evicts the stream; phone must be unlocked when the camera starts
+- [~] USB stability, 60 min (started 2026-11-24 ~11:15)
+- [ ] Full benchmark with a person standing 1.5–2 m in frame (phone landscape, chest height)
+- [ ] Latency test over USB (back camera pointed at the monitor)
+- [ ] Physical setup check: phone mount height, distance, front lighting (current desk is backlit by a window)
+- [ ] Exit gate: stream stable 1 h over USB · camera latency < 150 ms · pose + segmentation ≥ 20 fps at 720p
+- [ ] If the gate fails: lite model, lower resolution, segmentation every 2nd frame, or Python fallback
+
+---
+
+## 🦴 Phase 1 — Live Tracking Foundation
+
+- [ ] Project scaffold (`app/`, Vite + TypeScript), config, run scripts
+- [ ] Camera module: pick `/dev/video0`, mirror view, auto-reconnect
+- [ ] Pose + segmentation loop, frame scheduling
+- [ ] Keypoint smoothing (One Euro filter)
+- [ ] Tracking states and on-screen guidance
+- [ ] Debug overlay (skeleton, fps, confidence, latency)
+
+## 👕 Phase 2 — Garment Sourcing & Asset Pipeline
+
+- [ ] `garment.json` format + layer templates per type
+- [ ] Background removal (rembg)
+- [ ] Garment Editor (split layers, place anchors, preview)
+- [ ] ~20 candidate images shortlisted (CC/free licenses), user approves 8–10
+- [ ] First 3 half-sleeve garments prepared
+
+## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
+
+- [ ] Anchor-to-keypoint mapping, torso mesh warp, half-sleeve warp
+- [ ] Scale/rotation, layer order, garment switching
+- [ ] ≥ 20 fps with overlay
+
+## 🎨 Phase 4 — Realism Pass
+
+- [ ] Occlusion, silhouette fit, shading transfer, color matching, edges, neckline, patterns
+
+## 👔 Phase 5 — Full Sleeves & Collared Shirts
+
+- [ ] Two-segment sleeves, cuffs, collar/placket, turning, partial visibility
+
+## 🧥 Phase 6 — Hoodies & Jackets
+
+- [ ] Hood behind head, bulk/thickness, jacket collar/zip, heavy-fabric shading
+
+## 🪞 Phase 7 — Mirror App Experience (Milestone 2)
+
+- [ ] Full-screen UI, carousel, gesture control, snapshot + compare, idle screen, hints, privacy notice
+
+## 🗂️ Phase 8 — Catalog Management
+
+- [ ] Admin screen, fields, editor integration, availability, backup
+
+## 🧪 Phase 9 — Testing & Tuning
+
+- [ ] Test matrix, tuning, performance, 8-hour run, failure handling
+
+## 📦 Phase 10 — Packaging & Deployment (Milestone 3)
+
+- [ ] Offline build, one-click start (camera bridge + server + kiosk), watchdog, guides
+- [ ] Start-up must: check `fuser /dev/video0`, close OPPO Camera app, wake/unlock phone (method TBD, no stored PIN)
+
+## 🤖 Phase 11 — Optional: Realistic AI Snapshot
+
+- [ ] CatVTON worker (non-commercial license), "Make it realistic" on snapshots

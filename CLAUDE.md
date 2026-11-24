@@ -1,0 +1,129 @@
+# Project Rules — Virtual Try-On Mirror
+
+> These rules are MANDATORY. Follow them on every prompt, every file, every change.
+
+---
+
+## ⚡ Read This First
+
+Before reading code or making changes, read these in order:
+
+1. **`PROGRESS.md`**: what is done, in progress and pending, per phase.
+2. **`CLAUDE_HISTORY.md`**: the last 2–3 session entries (recent decisions, open questions, gotchas).
+3. **`docs/project-plan.md`**: the phase you are working on, including its tasks and exit gate.
+4. **`docs/approach.md`**: how the live overlay works (only when touching tracking or rendering).
+
+---
+
+## 🔄 MANDATORY: Keep the Tracking Files Up to Date
+
+**After EVERY task or significant change, with no exceptions and without asking, update these files as the last step:**
+
+| File | What to update |
+|---|---|
+| `PROGRESS.md` | Tick completed items `[x]`, mark started items `[~]`, add new items for anything built or found that wasn't listed, update the `Last Updated` line at the top, record test/benchmark results |
+| `CLAUDE_HISTORY.md` | Add or extend today's session entry: what was asked, what was done, decisions made (with reasons), problems hit and fixes, what is pending/blocked |
+| `docs/project-plan.md` | Only when a decision, scope, phase task or estimate changes |
+| `docs/phaseN-report.md` | Measurements and findings for the phase being worked on |
+| `CLAUDE.md` | When work reveals a new rule, convention, gotcha or workaround future work must know |
+
+Dates are always absolute (`2026-11-24`), never "today" or "yesterday".
+
+---
+
+## Project Overview
+
+A live webcam "magic mirror": a person stands in front of the camera, picks a garment, and sees it drawn on their body in real time.
+
+- **Approach:** Option A, a 2D pose-tracked overlay. MediaPipe body points plus person mask, with garment images (torso, sleeves, hood, collar layers) warped onto the body with WebGL.
+- **App:** browser app (TypeScript + Vite) in Chrome kiosk mode.
+- **Garments in scope:** t-shirts and shirts (half and full sleeve), hoodies, closed jackets. 8–10 at launch.
+- **Phases:** 0–11, see `docs/project-plan.md`. Work strictly phase by phase; a phase is done only when its exit gate passes.
+
+---
+
+## 1. Hard Constraints
+
+- **Zero cost:** free and open-source tools only. No paid APIs, no subscriptions. Check licenses before adding a dependency or model. Commercial-friendly licenses (MIT, Apache-2.0, BSD) are preferred; flag anything non-commercial (e.g. CC BY-NC).
+- **Offline at runtime:** no CDN or network calls while the mirror runs. MediaPipe wasm and models are served from the app's own `public/` folder.
+- **Privacy:** camera frames never leave the PC and are never written to disk, except when the user explicitly takes a snapshot. Snapshots are deleted on session reset or after 1 hour at most.
+- **Hardware budget:** must run on Intel i5-10400 + Intel UHD 630 (no NVIDIA), 14 GB RAM. Target ≥ 20 fps (ideal 30) with the full overlay; end-to-end latency < 200 ms.
+
+---
+
+## 2. Camera Setup & Gotchas
+
+- **Camera:** OPPO F21 Pro (CPH2363, Android 14) over **USB** (Wi-Fi had ~1 s stalls), **back main camera `--camera-id=0`**, 1920×1080 @ 30 fps, via scrcpy 3.3.4 → v4l2loopback `/dev/video0` (`exclusive_caps=Y`) → Chrome sees it as "OPPO Webcam".
+- **Display:** Samsung S22A33x, 22", 1920×1080 @ 60 Hz, landscape.
+- **A stale `/dev/video0` reader blocks scrcpy.** Any leftover ffmpeg/Chrome reader makes a new scrcpy session hang at "Using camera '0'". Before starting the stream, check `fuser -v /dev/video0` and stop stale readers. Scripts that read the device must kill their reader on exit.
+- **The phone's Camera app steals the camera.** Opening OPPO Camera evicts scrcpy ("Camera disconnected" → crash). Keep it closed while the mirror runs.
+- **The phone must be unlocked when the camera starts.** After that the stream keeps running with the screen off.
+- **Never store the phone PIN** in any file, script, commit or memory. Ask the user when an unlock is needed.
+- The user's own `webcam` shell script (outside this repo) can also start the stream; it asks for connection, camera and display mode interactively.
+
+---
+
+## 3. Code Rules
+
+- TypeScript `strict`. Run `npx tsc -p .` before declaring work done.
+- No comments unless the *why* is non-obvious. No docstrings.
+- Minimal diffs; only change what the task needs. No dead code, no backwards-compat shims, no premature abstractions.
+- Keep the render loop allocation-free where possible (reuse buffers/typed arrays), since performance is a hard requirement.
+- Large binary assets (models, wasm, garment source images) are **not committed**. They are downloaded by setup scripts into git-ignored folders.
+- Test captures that may contain people (`results/*.png|jpg`) are never committed.
+
+---
+
+## 4. Verification
+
+- Every phase has an exit gate in `docs/project-plan.md`. Measure it; don't estimate it. Record numbers in `docs/phaseN-report.md` and `PROGRESS.md`.
+- Performance claims need a benchmark run (`spike/benchmark/` or the app's debug overlay), with the person actually in frame. With nobody in frame the pose detector runs every frame and numbers are not representative.
+- Before asking the user to do something physical (stand in frame, point the camera, plug in the phone), prepare everything first and ask once with clear numbered steps.
+
+---
+
+## 5. Git Rules
+
+- **Branch flow (best practice, set 2026-11-24):**
+  - `main` is the stable branch and only changes through merged pull requests.
+  - All work is done on the `development` branch. For bigger pieces, use short-lived `feat/*` or `fix/*` branches off `development` and merge them back with a PR.
+  - When a piece of work is ready: push `development`, open a PR `development` → `main` with `gh pr create`, check it, then merge it with `gh pr merge`. Keep `development` up to date with `main` afterwards.
+  - Never commit directly to `main`.
+- GitHub account: `alpeshnakum` (`gh auth switch --user alpeshnakum`).
+- Finishing a piece of work includes committing on `development`, pushing, opening the PR and merging it (user approved this flow for everything on 2026-11-24).
+- Conventional commits, subject ≤ 50 characters (e.g. `feat(tracking): add one euro smoothing`).
+- Never amend published commits; always make a new commit.
+- Never skip hooks (`--no-verify`). Never force-push `main`.
+- No AI/assistant attribution anywhere: no `Co-Authored-By` trailers or "generated with" lines in commits, PRs, issues or code.
+- Never commit secrets, `.env` files, the phone PIN, or captured images of people.
+
+---
+
+## 6. File Organization
+
+| Type | Location |
+|---|---|
+| Progress tracker | `PROGRESS.md` |
+| Session log | `CLAUDE_HISTORY.md` |
+| Phase plan | `docs/project-plan.md` |
+| Technical approach | `docs/approach.md` |
+| Phase reports | `docs/phaseN-report.md` |
+| Phase 0 benchmark spike | `spike/benchmark/` |
+| Mirror app (from Phase 1) | `app/` (to be created) |
+
+---
+
+## 7. Quick Reference
+
+```bash
+# phone camera → /dev/video0 (phone unlocked, Camera app closed)
+fuser -v /dev/video0   # must show no stale readers first
+scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x1080 \
+  --camera-fps=30 --no-audio --v4l2-sink=/dev/video0 --no-playback
+
+# phase 0 benchmark
+cd spike/benchmark && npm install && npm run dev
+node run.mjs bench <label> ["only=0,3,11"]   # configs by index, see src/main.ts
+node run.mjs latency <label>
+python3 monitor.py <minutes> <label> <adb-serial>
+```

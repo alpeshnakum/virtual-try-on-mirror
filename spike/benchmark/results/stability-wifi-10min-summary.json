@@ -1,0 +1,20 @@
+{
+  "minutes": 10.0,
+  "avg_fps": 29.8,
+  "min_fps": 26.0,
+  "stalls_over_1s": [
+    {
+      "at": "11:03:21",
+      "seconds": 1.0
+    },
+    {
+      "at": "11:06:02",
+      "seconds": 1.0
+    }
+  ],
+  "battery_start": 20,
+  "battery_end": 20,
+  "battery_c_max": 36.0,
+  "cpu_c_max": 56.2,
+  "thermal_status_max": 0
+}

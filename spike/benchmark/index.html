@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 0 Benchmark</title>
+    <style>
+      html, body { margin: 0; background: #111; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+      #app { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 16px; padding: 16px; }
+      canvas#view { width: 100%; background: #000; }
+      #status { font-size: 16px; margin-bottom: 8px; }
+      table { border-collapse: collapse; width: 100%; font-size: 12px; }
+      td, th { border-bottom: 1px solid #333; padding: 4px 6px; text-align: right; }
+      td:first-child, th:first-child { text-align: left; }
+      button { font-size: 15px; padding: 8px 14px; margin: 0 8px 8px 0; }
+      #flash { position: fixed; inset: 0; display: none; background: #000; z-index: 10; }
+      #flash .label { position: absolute; left: 24px; bottom: 24px; color: #888; mix-blend-mode: difference; font-size: 22px; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div><canvas id="view" width="1280" height="720"></canvas></div>
+      <div>
+        <div id="status">Idle</div>
+        <button id="bench">Run benchmark</button>
+        <button id="latency">Latency test</button>
+        <div id="info"></div>
+        <table id="results"></table>
+      </div>
+    </div>
+    <div id="flash"><div class="label"></div></div>
+    <video id="video" playsinline muted style="display:none"></video>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
