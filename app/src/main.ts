@@ -1,0 +1,89 @@
+import { BodyState, guidance } from "./body-state";
+import { Camera, type CameraStatus } from "./camera";
+import { PRESENCE, SMOOTHING } from "./config";
+import { Debug } from "./debug";
+import { GateTest } from "./gate-test";
+import { OneEuroFilter } from "./one-euro";
+import { LANDMARKS, Tracker } from "./tracker";
+
+const video = document.getElementById("video") as HTMLVideoElement;
+const view = document.getElementById("view") as HTMLCanvasElement;
+const ctx = view.getContext("2d", { alpha: false })!;
+const guideEl = document.getElementById("guide")!;
+const params = new URLSearchParams(location.search);
+
+const W = view.width;
+const H = view.height;
+const raw = new Float32Array(LANDMARKS * 2);
+const smooth = new Float32Array(LANDMARKS * 2);
+const filter = new OneEuroFilter(LANDMARKS * 2, SMOOTHING.minCutoff, SMOOTHING.beta, SMOOTHING.dCutoff);
+const tracker = new Tracker();
+const body = new BodyState();
+const debug = new Debug(document.getElementById("debug")!, params.has("debug"));
+const test = params.has("test") ? new GateTest(document.getElementById("test")!) : null;
+
+let handle = 0;
+let frame = 0;
+let lastTimestamp = 0;
+let guideText = "";
+
+function setGuide(text: string) {
+  if (text === guideText) return;
+  guideText = text;
+  guideEl.textContent = text;
+}
+
+const camera = new Camera(
+  video,
+  (status: CameraStatus) => {
+    if (status !== "live") setGuide(status === "lost" ? "Camera disconnected · reconnecting…" : "Connecting to the camera…");
+  },
+  () => {
+    if (handle) video.cancelVideoFrameCallback(handle);
+    handle = video.requestVideoFrameCallback(onFrame);
+  },
+);
+
+function onFrame(now: number) {
+  handle = video.requestVideoFrameCallback(onFrame);
+  camera.frameArrived();
+  if (!tracker.ready) {
+    ctx.drawImage(video, 0, 0, W, H);
+    setGuide("Loading…");
+    return;
+  }
+  const t0 = performance.now();
+  const timestamp = (lastTimestamp = Math.max(lastTimestamp + 1, Math.round(now)));
+  const wantMask = debug.maskOn || !!test?.wantsMask || frame++ % PRESENCE.maskEveryNFrames === 0;
+  tracker.process(video, timestamp, wantMask);
+  if (tracker.found) {
+    for (let i = 0; i < raw.length; i += 2) {
+      raw[i] = tracker.landmarks[i] * W;
+      raw[i + 1] = tracker.landmarks[i + 1] * H;
+    }
+    filter.filter(raw, timestamp, smooth);
+  } else {
+    filter.reset();
+  }
+  body.update(tracker.found ? smooth : null, tracker.visibility, W, H, timestamp);
+
+  ctx.drawImage(video, 0, 0, W, H);
+  debug.draw(ctx, tracker, raw, smooth);
+  setGuide(guidance(body.state, body.centerX));
+  test?.update(now, tracker, body, raw, smooth);
+
+  debug.record(performance.now() - t0, tracker, {
+    state: body.state,
+    shoulderPct: Math.round(body.shoulderRatio * 1000) / 10,
+    coveragePct: Math.round(tracker.coverage * 1000) / 10,
+    camera: camera.status,
+    video: `${video.videoWidth}x${video.videoHeight}`,
+  });
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "f") void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+});
+
+void tracker.init().catch((error) => setGuide(`Tracking failed to load: ${error}`));
+void camera.open();
