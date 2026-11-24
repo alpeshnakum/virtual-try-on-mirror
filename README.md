@@ -53,6 +53,7 @@ Requires `v4l2loopback` loaded with `exclusive_caps=1` so Chrome detects the dev
 cd spike/benchmark
 npm install          # also downloads MediaPipe models and wasm into public/
 npm run dev          # http://localhost:5173
+node run.mjs guided phase0-person  # live preview; click to start the latency test and benchmark
 node run.mjs bench full            # full benchmark (stand in front of the camera)
 node run.mjs latency latency-usb   # latency test (point the camera at the monitor)
 python3 monitor.py 60 stability-usb-60min <usb-serial>   # 60-minute stream stability log

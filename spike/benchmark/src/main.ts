@@ -68,6 +68,16 @@ const infoEl = document.getElementById("info")!;
 const table = document.getElementById("results") as HTMLTableElement;
 const flash = document.getElementById("flash")!;
 const flashLabel = flash.querySelector(".label") as HTMLElement;
+const guideEl = document.getElementById("guide")!;
+const benchButton = document.getElementById("bench") as HTMLButtonElement;
+const latencyButton = document.getElementById("latency") as HTMLButtonElement;
+
+const STEP1 = "Step 1: hold the phone's back camera 25–40 cm from this screen, then click “1 · Start latency test”";
+const STEP2 = "Step 2: phone at chest height (landscape), click “2 · Start benchmark”, then step back 1.5–2 m";
+
+let deviceIdPromise: Promise<string | undefined> | null = null;
+let preview: MediaStream | null = null;
+const finished: { latency?: unknown; bench?: unknown } = {};
 
 declare global {
   interface Window {
@@ -269,7 +279,7 @@ function gpuInfo() {
 }
 
 async function runBenchmark() {
-  const deviceId = await cameraDeviceId();
+  const deviceId = await (deviceIdPromise ??= cameraDeviceId());
   const gpu = gpuInfo();
   const results: Result[] = [];
   const only = new URLSearchParams(location.search).get("only");
@@ -283,13 +293,12 @@ async function runBenchmark() {
     }
     renderResults(results);
   }
-  window.__results = { gpu, camera: infoEl.textContent, userAgent: navigator.userAgent, results };
-  window.__done = true;
   log("Benchmark done");
+  return { gpu, camera: infoEl.textContent, userAgent: navigator.userAgent, results };
 }
 
 async function runLatency(cycles = 20) {
-  const deviceId = await cameraDeviceId();
+  const deviceId = await (deviceIdPromise ??= cameraDeviceId());
   const { stream } = await openCamera(deviceId, 1280, 720);
   const probe = document.createElement("canvas");
   probe.width = 32;
@@ -356,7 +365,7 @@ async function runLatency(cycles = 20) {
   closeCamera(stream);
   const sorted = [...latencies].sort((a, b) => a - b);
   const pick = (q: number) => round(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] ?? 0);
-  window.__results = {
+  const results = {
     samples: latencies.map(round),
     count: latencies.length,
     contrast: round(contrast),
@@ -365,14 +374,69 @@ async function runLatency(cycles = 20) {
     min: round(sorted[0] ?? 0),
     max: round(sorted[sorted.length - 1] ?? 0),
   };
-  window.__done = true;
-  table.innerHTML = `<tr><td><pre>${JSON.stringify(window.__results, null, 2)}</pre></td></tr>`;
+  table.innerHTML = `<tr><td><pre>${JSON.stringify(results, null, 2)}</pre></td></tr>`;
   log(contrast < 40 ? "Latency done — low contrast, camera may not see the screen" : "Latency done");
+  return results;
 }
 
-document.getElementById("bench")!.onclick = () => void runBenchmark();
-document.getElementById("latency")!.onclick = () => void runLatency();
+async function startPreview() {
+  preview = (await openCamera(await (deviceIdPromise ??= cameraDeviceId()), 1280, 720)).stream;
+  const draw = () => {
+    if (!preview) return;
+    ctx.drawImage(video, 0, 0, view.width, view.height);
+    video.requestVideoFrameCallback(draw);
+  };
+  video.requestVideoFrameCallback(draw);
+}
 
+function stopPreview() {
+  if (preview) closeCamera(preview);
+  preview = null;
+}
+
+async function countdown(seconds: number, text: string) {
+  for (let s = seconds; s > 0; s--) {
+    guideEl.textContent = `${text} · starting in ${s}`;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
+async function guided(kind: "latency" | "bench") {
+  benchButton.disabled = latencyButton.disabled = true;
+  if (kind === "latency") {
+    await countdown(10, "Keep the phone's back camera on this screen");
+    stopPreview();
+    const result = await runLatency();
+    if (result.contrast >= 40) finished.latency = result;
+  } else {
+    await countdown(20, "Step back 1.5–2 m and face the camera");
+    stopPreview();
+    guideEl.textContent = "Stay in frame and move your arms a little until it says done";
+    finished.bench = await runBenchmark();
+  }
+  if (finished.latency && finished.bench) {
+    guideEl.textContent = "All done ✔ Leave the phone where it is";
+    window.__results = finished;
+    window.__done = true;
+    return;
+  }
+  await startPreview();
+  guideEl.textContent = finished.latency
+    ? STEP2
+    : kind === "latency"
+      ? `The camera did not see the screen. ${STEP1}`
+      : STEP1;
+  benchButton.disabled = latencyButton.disabled = false;
+}
+
+benchButton.onclick = () => void guided("bench");
+latencyButton.onclick = () => void guided("latency");
+
+const finish = (results: unknown) => {
+  window.__results = results;
+  window.__done = true;
+};
 const mode = new URLSearchParams(location.search).get("auto");
-if (mode === "bench") void runBenchmark();
-if (mode === "latency") void runLatency();
+if (mode === "bench") void runBenchmark().then(finish);
+else if (mode === "latency") void runLatency().then(finish);
+else void startPreview().then(() => (guideEl.textContent = STEP1));

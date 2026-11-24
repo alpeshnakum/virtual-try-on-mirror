@@ -11,7 +11,7 @@ const browser = await chromium.launch({
     "--use-fake-ui-for-media-stream",
     "--ignore-gpu-blocklist",
     "--enable-gpu-rasterization",
-    mode === "latency" ? "--start-fullscreen" : "--window-size=1800,1000",
+    mode === "bench" ? "--window-size=1800,1000" : "--start-fullscreen",
   ],
 });
 const page = await browser.newPage({ viewport: null });
@@ -19,7 +19,7 @@ page.on("console", (msg) => {
   if (msg.type() === "error") console.error("[page]", msg.text());
 });
 await page.goto(`http://localhost:5173/?auto=${mode}${extra}`);
-await page.waitForFunction(() => window.__done === true, null, { timeout: 15 * 60 * 1000, polling: 1000 });
+await page.waitForFunction(() => window.__done === true, null, { timeout: 60 * 60 * 1000, polling: 1000 });
 const results = await page.evaluate(() => window.__results);
 const log = await page.evaluate(() => window.__log);
 await page.screenshot({ path: `results/${label}.png` });

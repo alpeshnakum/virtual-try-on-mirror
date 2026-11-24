@@ -77,5 +77,15 @@ Chronological log of every working session: what was asked, what was done, decis
 
 - After the push, the USB stability run ended at 42.6 min when the phone was unplugged. Result: 29.9 fps avg, 0 stalls, no throttling. Battery held at 20% on the PC port (consumption ≈ charge). Partial results saved; committed on `development` and merged to `main` through the first pull request.
 
+- Afternoon: user started the stream with their own `webcam` script (USB, back camera, headless) and asked to run the tests.
+  - First try ran on fixed timers (latency at +60 s, benchmark 2 min later). The user didn't know what to do or where to point the phone, so the latency run saw no screen (contrast 0, bogus 16.7 ms samples). Stopped it and deleted that result.
+  - User asked for clear instructions first and a camera preview. Reworked the test page: live mirrored preview, big yellow step text, tests start only on a button click with a countdown, and a latency run that can't see the screen is rejected. `node run.mjs guided <label>`.
+  - Results: latency median 116.7 ms (p90 150); pose full + seg GPU 720p 29.4 fps with the person tracked 98.6% of frames. Both exit gate numbers pass.
+  - Hand tracking is the costly part (27–36 ms, drops to ~17 fps). It should not run every frame; decide the gesture approach in Phase 7.
+  - Started the full 60-minute USB stability run with the phone in place (battery 83%).
+
+**Lessons**
+- Before a physical test, tell the user the steps and let them start it themselves. Fixed timers left them guessing.
+
 **Pending**
-- Phase 0: full 60-minute USB run with the phone mounted, charging while streaming, full benchmark (person in frame), USB latency test, physical setup check, exit gate.
+- Phase 0: finish the 60-minute USB run, then the exit gate check; charging while streaming; physical setup check (front light, mount).
