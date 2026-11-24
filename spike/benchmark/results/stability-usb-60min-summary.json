@@ -1,0 +1,15 @@
+{
+  "planned_minutes": 60,
+  "streamed_minutes": 43.1,
+  "ended_by": "USB cable unplugged (adb: device disconnected)",
+  "avg_fps": 29.9,
+  "min_fps": 18.7,
+  "windows_below_28fps": 1,
+  "stalled_windows": 1,
+  "battery_start": 20,
+  "battery_end": 20,
+  "powered_samples": "85/86",
+  "battery_c_max": 39.2,
+  "cpu_c_max": 54.6,
+  "thermal_status_max": 0
+}

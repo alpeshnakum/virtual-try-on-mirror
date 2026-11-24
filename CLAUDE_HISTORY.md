@@ -75,5 +75,7 @@ Chronological log of every working session: what was asked, what was done, decis
 - USB connection; back camera `--camera-id=0`; 22" monitor layout.
 - Git flow from now on: all work on the `development` branch, merged to `main` through pull requests (see `CLAUDE.md` §5).
 
+- After the push, the USB stability run ended at 42.6 min when the phone was unplugged. Result: 29.9 fps avg, 0 stalls, no throttling. Battery held at 20% on the PC port (consumption ≈ charge). Partial results saved; committed on `development` and merged to `main` through the first pull request.
+
 **Pending**
-- Phase 0: USB 60-minute result, full benchmark (person in frame), USB latency test, physical setup check, exit gate.
+- Phase 0: full 60-minute USB run with the phone mounted, charging while streaming, full benchmark (person in frame), USB latency test, physical setup check, exit gate.

@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -36,7 +36,9 @@ Report: `docs/phase0-report.md`
 - [x] Benchmark spike built (`spike/benchmark/`): 14 configs (pose lite/full/heavy, GPU/CPU, segmentation, hands, 720p/1080p), latency flash test, stability monitor; models and wasm downloaded by `npm install`
 - [x] Smoke benchmark (nobody in frame, not representative): camera 27.6 fps; pose full GPU 14.5 fps (63 ms avg); pose + seg + hands 9.7 fps (98 ms)
 - [x] Gotchas found and documented in `CLAUDE.md`: stale `/dev/video0` reader blocks scrcpy (monitor fixed to kill its reader); OPPO Camera app evicts the stream; phone must be unlocked when the camera starts
-- [~] USB stability, 60 min (started 2026-11-24 ~11:15)
+- [x] USB stability: 42.6 min at 29.9 fps avg, 0 stalls, no throttling, until the cable was unplugged (~11:58)
+- [ ] Full 60-min USB run with the phone mounted
+- [ ] Charging while streaming: the PC port held the battery at 20% (not charging up); try a USB 3 port, powered hub or pass-through charger
 - [ ] Full benchmark with a person standing 1.5–2 m in frame (phone landscape, chest height)
 - [ ] Latency test over USB (back camera pointed at the monitor)
 - [ ] Physical setup check: phone mount height, distance, front lighting (current desk is backlit by a window)
