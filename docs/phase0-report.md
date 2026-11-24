@@ -1,8 +1,15 @@
 # Phase 0 Report — Setup, Camera Pipeline & Feasibility Spike
 
-Status: **in progress**. Latency test and full benchmark with a person in frame passed on 2026-11-24. The 60-minute USB stability run is the last exit gate item.
+Status: **✅ complete, exit gate passed 2026-11-24.** Two follow-ups carried forward: charging while streaming, and the final physical setup (mount, front light).
 
-## Results so far
+## Exit gate
+| Check | Target | Measured | Result |
+|---|---|---|---|
+| Stream stability over USB | stable 1 hour | 60.0 min, 30.1 fps avg, min 29.4, 0 stalls | ✅ |
+| Camera latency | < 150 ms | median 116.7 ms (p90 150) | ✅ |
+| Pose + segmentation, 720p | ≥ 20 fps | 29.4 fps (full model, GPU) | ✅ |
+
+## Results
 
 ### Cleanup ✅
 - Photo-approach leftovers deleted: `web/`, `worker/` (venv, CatVTON code, draft server), CatVTON / SD-inpainting / VAE model cache (~5 GB). Nothing kept.
@@ -43,7 +50,13 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 | Battery temp | 36 °C | 39.2 °C max |
 | Max CPU temp | 56 °C, no throttling | 54.6 °C, no throttling |
 
-USB is clearly steadier. The planned 60 minutes ended at 42.6 because the cable was unplugged (`adb` lost the device). Re-run for a full hour once the phone is mounted, ideally on a port or charger that actually charges it.
+USB is clearly steadier. The planned 60 minutes ended at 42.6 because the cable was unplugged (`adb` lost the device).
+
+**Full 60-minute USB run (2026-11-24, 4:08 PM – 5:08 PM)** ✅
+- 60.0 min, avg 30.1 fps, min 29.4 fps (30 s windows), **0 stalls**. The phone was moved to another spot mid-run with no effect.
+- Battery 83% → 75% while plugged into the PC (**−8%/hour**). Phone use outgrows the PC port's power over time, so a 1-hour session is fine but an all-day mirror needs a wall charger or powered hub with data.
+- Battery temp max 43.6 °C (warmer than the 42.6-minute run's 39.2 °C), Android thermal status 0 (no throttling). Max PC CPU 62.8 °C.
+- Raw data: `spike/benchmark/results/stability-usb-60min-full.csv`, `-summary.json`.
 
 **Decision: USB** (user confirmed it gives a steadier frame rate; it also charges the phone).
 
@@ -100,13 +113,14 @@ Findings:
 3. **The phone must be unlocked when the camera starts.** Once streaming, the stream keeps running with the screen off. Phase 10 start-up must wake and unlock the phone first; the method is to be decided (no PIN stored in files).
 4. **Lighting at the desk is backlit** (window behind the user): poor for tracking. The final setup needs front lighting.
 
-## Pending (needs user)
+## Checklist
 - [x] Full benchmark with a person in frame: pose full + seg GPU 720p 29.4 fps.
 - [x] Latency test over USB: median 116.7 ms, p90 150 ms.
 - [x] USB stability: 42.6 min at 29.9 fps avg, no stalls, until the cable was unplugged.
-- [~] Full 60-min USB run with the phone in place (started 2026-11-24 16:08, battery 83%).
-- [ ] Charging: test a USB 3 port, a powered hub, or a charger with data pass-through so the phone charges while streaming.
-- [ ] Exit gate check: stream stable 1 h over USB (running), latency < 150 ms ✅, pose + segmentation ≥ 20 fps at 720p ✅.
+- [x] Full 60-min USB run: 30.1 fps avg, 0 stalls, battery −8%/hour on the PC port.
+- [x] Exit gate passed.
+- [ ] Carried forward: charging while streaming (wall charger or powered hub with data, so the battery holds over a full day).
+- [ ] Carried forward: final physical setup (phone mount ~1.3 m, front light, no window behind the user).
 
 ## Files
 - `spike/benchmark/`: benchmark page (`src/main.ts`), runner (`run.mjs`), stability monitor (`monitor.py`), results in `results/`.

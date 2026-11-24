@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -21,7 +21,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ---
 
-## 🔧 Phase 0 — Setup, Camera Pipeline & Feasibility Spike 🚧 In progress
+## 🔧 Phase 0 — Setup, Camera Pipeline & Feasibility Spike ✅ Complete (2026-11-24)
 
 Report: `docs/phase0-report.md`
 
@@ -36,15 +36,15 @@ Report: `docs/phase0-report.md`
 - [x] Benchmark spike built (`spike/benchmark/`): 14 configs (pose lite/full/heavy, GPU/CPU, segmentation, hands, 720p/1080p), latency flash test, stability monitor; models and wasm downloaded by `npm install`
 - [x] Smoke benchmark (nobody in frame, not representative): camera 27.6 fps; pose full GPU 14.5 fps (63 ms avg); pose + seg + hands 9.7 fps (98 ms)
 - [x] Gotchas found and documented in `CLAUDE.md`: stale `/dev/video0` reader blocks scrcpy (monitor fixed to kill its reader); OPPO Camera app evicts the stream; phone must be unlocked when the camera starts
-- [x] USB stability: 42.6 min at 29.9 fps avg, 0 stalls, no throttling, until the cable was unplugged (~11:58)
+- [x] USB stability: 42.6 min at 29.9 fps avg, 0 stalls, no throttling, until the cable was unplugged (~11:58 AM)
 - [x] Test page reworked: live mirrored camera preview, big on-screen steps, each test starts on a button click (`node run.mjs guided <label>`); a first timer-based attempt failed because the user didn't know where to point the phone
 - [x] Latency test over USB: median **116.7 ms**, p90 150 ms (20 samples)
 - [x] Full benchmark with a person in frame: pose full + seg GPU 720p **29.4 fps**; pose lite GPU 29.6; hands cost 27–36 ms (drops to ~17 fps); multiclass seg too slow (10.6 fps)
-- [~] Full 60-min USB run with the phone in place (started 2026-11-24 ~16:08)
-- [ ] Charging while streaming: the PC port held the battery at 20% (not charging up); try a USB 3 port, powered hub or pass-through charger
-- [ ] Physical setup check: phone mount height, distance, front lighting (current desk is backlit by a window)
-- [~] Exit gate: stream stable 1 h over USB (running) · camera latency < 150 ms ✅ · pose + segmentation ≥ 20 fps at 720p ✅
-- [ ] If the gate fails: lite model, lower resolution, segmentation every 2nd frame, or Python fallback
+- [x] Full 60-min USB run (2026-11-24, 4:08 PM – 5:08 PM): 30.1 fps avg, min 29.4, **0 stalls**; phone moved mid-run with no effect; battery 83% → 75%; battery max 43.6 °C, no throttling
+- [x] Exit gate passed: stream stable 1 h over USB ✅ · camera latency < 150 ms ✅ · pose + segmentation ≥ 20 fps at 720p ✅
+- [x] Plan updated with the measured pipeline (pose full + selfie seg, GPU, 720p; multiclass dropped; hand tracking gated)
+- [ ] Carried forward: charging while streaming. The PC port loses ~8%/hour; use a wall charger or powered hub with data for all-day use
+- [ ] Carried forward: final physical setup: phone mount ~1.3 m, front light, no window behind the user
 
 ---
 
