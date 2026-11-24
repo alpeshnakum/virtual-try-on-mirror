@@ -8,7 +8,19 @@ A live "magic mirror" for clothes. A phone camera (used as a webcam) films the p
 
 ## Status
 
-Phase 0 (setup, camera pipeline and feasibility spike) is in progress. See [`PROGRESS.md`](PROGRESS.md).
+Phase 0 (setup, camera pipeline and feasibility spike) is complete. Phase 1 (live tracking foundation) is in progress. See [`PROGRESS.md`](PROGRESS.md).
+
+## Run the mirror
+
+```bash
+cd app
+npm install          # also downloads MediaPipe models and wasm into public/
+npm run dev          # http://localhost:5173  (add ?debug for the tracking overlay)
+npm run mirror       # opens Chrome full screen on the app
+npm run gate         # guided Phase 1 test: stand still, then walk out and back in
+```
+
+Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
 ## How it works
 
@@ -41,6 +53,7 @@ Requires `v4l2loopback` loaded with `exclusive_caps=1` so Chrome detects the dev
 
 | Path | Contents |
 |---|---|
+| `app/` | The mirror app (TypeScript + Vite): camera, tracking, smoothing, guidance, debug overlay |
 | `spike/benchmark/` | Phase 0 benchmark page: camera fps, MediaPipe speed, latency test, stream stability monitor |
 | `docs/` | Plan, approach, phase reports |
 | `PROGRESS.md` | Progress tracker per phase |

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 // mirror: open the app full screen · gate: run the Phase 1 test and save results · stats <seconds>: print live stats
-// FAKE_VIDEO=<file.y4m> replaces the phone camera with a looping test clip.
+// FAKE_VIDEO=<file.y4m|.mjpeg> replaces the phone camera with a looping test clip; FAKE_VIDEO=pattern uses Chrome's test pattern.
 const mode = process.argv[2] ?? "mirror";
 const label = process.argv[3] ?? "phase1-gate";
 const fake = process.env.FAKE_VIDEO;
@@ -15,7 +15,8 @@ const browser = await chromium.launch({
     "--use-fake-ui-for-media-stream",
     "--ignore-gpu-blocklist",
     "--start-fullscreen",
-    ...(fake ? ["--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${fake}`] : []),
+    ...(fake ? ["--use-fake-device-for-media-stream"] : []),
+    ...(fake && fake !== "pattern" ? [`--use-file-for-fake-video-capture=${fake}`] : []),
   ],
 });
 const page = await browser.newPage({ viewport: null });

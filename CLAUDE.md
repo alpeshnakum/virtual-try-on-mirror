@@ -110,7 +110,8 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 | Technical approach | `docs/approach.md` |
 | Phase reports | `docs/phaseN-report.md` |
 | Phase 0 benchmark spike | `spike/benchmark/` |
-| Mirror app (from Phase 1) | `app/` (to be created) |
+| Mirror app | `app/` (`src/` code, `tools/launch.mjs` Chrome launcher, `results/` test output) |
+| Garment image candidates | `docs/garment-candidates.md` |
 
 ---
 
@@ -121,6 +122,13 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 fuser -v /dev/video0   # must show no stale readers first
 scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x1080 \
   --camera-fps=30 --no-audio --v4l2-sink=/dev/video0 --no-playback
+
+# mirror app
+cd app && npm install && npm run dev        # http://localhost:5173 (?debug overlay, ?test gate test)
+npm run mirror                              # Chrome full screen on the app
+npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
+node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
+FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)
 
 # phase 0 benchmark
 cd spike/benchmark && npm install && npm run dev

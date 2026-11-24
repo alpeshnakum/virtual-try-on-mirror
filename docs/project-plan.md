@@ -141,6 +141,7 @@ Durations are rough working-day estimates. Every phase ends at an exit gate that
 7. Debug overlay: skeleton, fps, confidence, latency.
 
 **Exit gate:** keypoints stable when standing still; tracking recovers < 0.5 s after re-entering frame.
+Measured with `npm run gate` (set 2026-11-24): over 10 s standing still, the smoothed shoulder, elbow and hip points move ≤ 1.5 px per frame on average and ≤ 4 px at p95 (1920×1080 display pixels). Recovery = time from the body being back in frame (person mask ≥ 80% of its standing-still size) to the "tracked" state, worst of 3 walk-out/walk-in rounds < 500 ms.
 
 ### Phase 2 — Garment sourcing & asset pipeline · ~4–5 days
 
