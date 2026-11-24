@@ -34,13 +34,16 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 ```
 
 ### Connection: Wi-Fi vs USB
-| Metric | Wi-Fi (10 min, front cam) | USB (60 min, back cam) |
+| Metric | Wi-Fi (10 min, front cam) | USB (back cam, 42.6 min until cable unplugged) |
 |---|---|---|
-| Avg fps | 29.8 | *pending* |
-| Min fps (30 s window) | 26.0 | *pending* |
-| Stalls > 1 s | 2 (≈1.0 s each) | *pending* |
-| Battery | −2% / 6 min unplugged (≈20%/hour) | *pending* |
-| Max CPU temp | 56 °C, no throttling | *pending* |
+| Avg fps | 29.8 | 29.9 |
+| Min fps (30 s window) | 26.0 | 29.4 while connected (18.7 only in the window the cable was pulled) |
+| Stalls > 1 s | 2 (≈1.0 s each) | 0 while connected |
+| Battery | −2% / 6 min unplugged (≈20%/hour) | Held at 20% while plugged into the PC: the PC port only matches the phone's use, it doesn't charge it up |
+| Battery temp | 36 °C | 39.2 °C max |
+| Max CPU temp | 56 °C, no throttling | 54.6 °C, no throttling |
+
+USB is clearly steadier. The planned 60 minutes ended at 42.6 because the cable was unplugged (`adb` lost the device). Re-run for a full hour once the phone is mounted, ideally on a port or charger that actually charges it.
 
 **Decision: USB** (user confirmed it gives a steadier frame rate; it also charges the phone).
 
@@ -62,7 +65,9 @@ With nobody in view, the pose detector re-runs on every frame. With a tracked pe
 ## Pending (needs user)
 - [ ] Full benchmark: user standing 1.5–2 m in front of the back camera, phone landscape at chest height (~4 min). Run: `npm run dev` then `node run.mjs bench full`.
 - [ ] Latency test over USB: back camera pointed at the monitor (~40 s; the screen flashes black/white once per second). Run: `node run.mjs latency latency-usb`.
-- [ ] USB 60-min stability result (running in the background now).
+- [x] USB stability: 42.6 min at 29.9 fps avg, no stalls, until the cable was unplugged.
+- [ ] Full 60-min USB run once the phone is mounted (with a charger that keeps the battery from sitting at 20%).
+- [ ] Charging: test a USB 3 port, a powered hub, or a charger with data pass-through so the phone charges while streaming.
 - [ ] Exit gate check: stream stable 1 h over USB, latency < 150 ms, pose + segmentation ≥ 20 fps at 720p.
 
 ## Files
