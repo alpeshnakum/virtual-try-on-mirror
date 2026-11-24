@@ -126,7 +126,7 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 
 # mirror app
 cd app && npm install && npm run dev        # http://localhost:5173 (?debug overlay, ?test gate test)
-npm run mirror                              # Chrome full screen on the app
+npm run mirror                              # Chrome full screen on the app (starts the server itself if needed)
 npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
 node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
 FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)

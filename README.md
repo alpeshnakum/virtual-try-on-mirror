@@ -15,9 +15,9 @@ Phase 0 (setup, camera pipeline and feasibility spike) is complete. Phase 1 (liv
 ```bash
 cd app
 npm install          # also downloads MediaPipe models and wasm into public/
-npm run dev          # http://localhost:5173  (add ?debug for the tracking overlay)
-npm run mirror       # opens Chrome full screen on the app
+npm run mirror       # starts the app and opens Chrome full screen (close the window to quit)
 npm run gate         # guided Phase 1 test: stand still, then walk out and back in
+npm run dev          # app server only, for development: http://localhost:5173 (add ?debug for the tracking overlay)
 ```
 
 Keys: `d` debug overlay · `m` person mask · `f` full screen.

@@ -109,6 +109,7 @@ Chronological log of every working session: what was asked, what was done, decis
   - Fake-camera results: still clip smoothed jitter 0.1 px/frame (raw 0.4), 25–29 fps; walk clip recovery 250–317 ms.
   - Gotcha: Chrome's fake camera is named after the file path, so test clips must be in a folder containing `fake` (documented in `CLAUDE.md`).
   - Commits pushed to `development` after each step.
+- User ran `npm run mirror` without the dev server and got `ERR_CONNECTION_REFUSED`. The launcher now starts the Vite server itself when nothing is listening on 5173 and stops it on exit, so one command runs the mirror.
 - Seen in the Phase 0 benchmark screenshot: the "person" test was done sitting close to the camera at the office desk, with coworkers in the background. Fine for the speed numbers. But other people in view will break the Phase 1 walk-out rounds, because the pose detector finds them instead.
 
 **Pending**
