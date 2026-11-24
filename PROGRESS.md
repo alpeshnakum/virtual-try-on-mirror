@@ -48,14 +48,20 @@ Report: `docs/phase0-report.md`
 
 ---
 
-## 🦴 Phase 1 — Live Tracking Foundation
+## 🦴 Phase 1 — Live Tracking Foundation 🚧 In progress (started 2026-11-24)
 
-- [ ] Project scaffold (`app/`, Vite + TypeScript), config, run scripts
-- [ ] Camera module: pick `/dev/video0`, mirror view, auto-reconnect
-- [ ] Pose + segmentation loop, frame scheduling
-- [ ] Keypoint smoothing (One Euro filter)
-- [ ] Tracking states and on-screen guidance
-- [ ] Debug overlay (skeleton, fps, confidence, latency)
+Report: `docs/phase1-report.md`
+
+- [x] Project scaffold (`app/`, Vite + TypeScript), config, run scripts (`npm run dev | mirror | gate`)
+- [x] Camera module: picks "OPPO Webcam", mirrored view, auto-reconnect that releases `/dev/video0` while waiting
+- [x] Pose full + selfie segmentation loop on GPU, one frame per `requestVideoFrameCallback`
+- [x] Keypoint smoothing (One Euro filter, allocation-free)
+- [x] Tracking states (none / partial / too close / too far / sideways / tracked) with hysteresis and big on-screen guidance
+- [x] Debug overlay (`d`): skeleton, raw points, fps, pose/seg ms, state, shoulder width, mask coverage, camera status; `m` mask view
+- [x] Guided gate test (`npm run gate`) and measurable gate criteria in the plan
+- [x] Smoke check on Chrome's test pattern: camera live 1280×720, 17.5–19.7 fps with nobody in frame
+- [~] Check with test clips of a person (fake camera), code review
+- [ ] Exit gate with the user: stand still 10 s (≤ 1.5 px/frame avg, ≤ 4 px p95) · walk out/in 3× (recovery < 500 ms) · camera reconnect after restarting the stream
 
 ## 👕 Phase 2 — Garment Sourcing & Asset Pipeline
 

@@ -19,26 +19,29 @@ const browser = await chromium.launch({
     ...(fake && fake !== "pattern" ? [`--use-file-for-fake-video-capture=${fake}`] : []),
   ],
 });
-const page = await browser.newPage({ viewport: null });
-page.on("console", (msg) => {
-  if (msg.type() === "error") console.error("[page]", msg.text());
-});
-await page.goto(`http://localhost:5173/${query}`);
+// Chrome must not outlive this script: a leftover tab keeps /dev/video0 open and blocks scrcpy.
+try {
+  const page = await browser.newPage({ viewport: null });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") console.error("[page]", msg.text());
+  });
+  await page.goto(`http://localhost:5173/${query}`);
 
-if (mode === "gate") {
-  await page.waitForFunction(() => window.__done === true, null, { timeout: 60 * 60 * 1000, polling: 1000 });
-  const results = await page.evaluate(() => window.__results);
-  mkdirSync("results", { recursive: true });
-  writeFileSync(`results/${label}.json`, JSON.stringify(results, null, 2));
-  console.log(JSON.stringify(results, null, 2));
-  await browser.close();
-} else if (mode === "stats") {
-  const seconds = Number(process.argv[3] ?? 15);
-  for (let i = 0; i < seconds; i++) {
-    await page.waitForTimeout(1000);
-    console.log(JSON.stringify(await page.evaluate(() => window.__stats ?? null)));
+  if (mode === "gate") {
+    await page.waitForFunction(() => window.__done === true, null, { timeout: 60 * 60 * 1000, polling: 1000 });
+    const results = await page.evaluate(() => window.__results);
+    mkdirSync("results", { recursive: true });
+    writeFileSync(`results/${label}.json`, JSON.stringify(results, null, 2));
+    console.log(JSON.stringify(results, null, 2));
+  } else if (mode === "stats") {
+    const seconds = Number(process.argv[3] ?? 15);
+    for (let i = 0; i < seconds; i++) {
+      await page.waitForTimeout(1000);
+      console.log(JSON.stringify(await page.evaluate(() => window.__stats ?? null)));
+    }
+  } else {
+    await new Promise((resolve) => browser.on("disconnected", resolve));
   }
-  await browser.close();
-} else {
-  await new Promise((resolve) => browser.on("disconnected", resolve));
+} finally {
+  await browser.close().catch(() => undefined);
 }

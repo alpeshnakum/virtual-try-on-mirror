@@ -46,6 +46,7 @@ export class BodyState {
       (p[2 * L_SHOULDER] + p[2 * R_SHOULDER] - p[2 * L_HIP] - p[2 * R_HIP]) / 2,
       (p[2 * L_SHOULDER + 1] + p[2 * R_SHOULDER + 1] - p[2 * L_HIP + 1] - p[2 * R_HIP + 1]) / 2,
     );
+    if (torso < 1) return "partial";
     if (shoulderW / torso < FRAMING.sidewaysRatio) return "sideways";
     return "tracked";
   }

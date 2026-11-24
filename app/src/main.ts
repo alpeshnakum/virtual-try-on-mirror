@@ -26,6 +26,7 @@ let handle = 0;
 let frame = 0;
 let lastTimestamp = 0;
 let guideText = "";
+let trackerError = "";
 
 function setGuide(text: string) {
   if (text === guideText) return;
@@ -49,13 +50,19 @@ function onFrame(now: number) {
   camera.frameArrived();
   if (!tracker.ready) {
     ctx.drawImage(video, 0, 0, W, H);
-    setGuide("Loading…");
+    setGuide(trackerError || "Loading…");
     return;
   }
   const t0 = performance.now();
   const timestamp = (lastTimestamp = Math.max(lastTimestamp + 1, Math.round(now)));
-  const wantMask = debug.maskOn || !!test?.wantsMask || frame++ % PRESENCE.maskEveryNFrames === 0;
-  tracker.process(video, timestamp, wantMask);
+  const wantMask = (debug.visible && debug.maskOn) || !!test?.wantsMask || frame++ % PRESENCE.maskEveryNFrames === 0;
+  try {
+    tracker.process(video, timestamp, wantMask);
+  } catch (error) {
+    ctx.drawImage(video, 0, 0, W, H);
+    setGuide(`Tracking error: ${error}`);
+    return;
+  }
   if (tracker.found) {
     for (let i = 0; i < raw.length; i += 2) {
       raw[i] = tracker.landmarks[i] * W;
@@ -85,5 +92,5 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "f") void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
 });
 
-void tracker.init().catch((error) => setGuide(`Tracking failed to load: ${error}`));
+void tracker.init().catch((error) => setGuide((trackerError = `Tracking failed to load: ${error}`)));
 void camera.open();

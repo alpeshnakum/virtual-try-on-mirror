@@ -22,6 +22,7 @@ export class Camera {
   private stream: MediaStream | null = null;
   private lastFrame = 0;
   private retryTimer = 0;
+  private generation = 0;
   private readonly video: HTMLVideoElement;
   private readonly onStatus: (status: CameraStatus) => void;
   private readonly onOpened: () => void;
@@ -41,8 +42,11 @@ export class Camera {
   }
 
   async open() {
+    const generation = ++this.generation;
     this.close();
     this.setStatus("connecting");
+    clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => this.lost("camera did not open in time"), CAMERA.openTimeoutMs);
     try {
       const device = await findDevice();
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -54,6 +58,10 @@ export class Camera {
         },
         audio: false,
       });
+      if (generation !== this.generation) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       this.stream = stream;
       this.label = device.label;
       this.error = "";
@@ -61,13 +69,16 @@ export class Camera {
       this.video.srcObject = stream;
       this.lastFrame = performance.now();
       await this.video.play();
+      if (generation !== this.generation) return;
+      clearTimeout(this.retryTimer);
       this.onOpened();
     } catch (error) {
-      this.lost(String(error));
+      if (generation === this.generation) this.lost(String(error));
     }
   }
 
   private lost(reason: string) {
+    this.generation++;
     this.error = reason;
     this.close();
     this.setStatus("lost");

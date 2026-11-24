@@ -5,6 +5,7 @@ export const CAMERA = {
   fps: 30,
   stallMs: 2000,
   retryMs: 3000,
+  openTimeoutMs: 8000,
 };
 
 export const MODELS = {

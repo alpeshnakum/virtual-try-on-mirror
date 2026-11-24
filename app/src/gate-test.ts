@@ -8,13 +8,20 @@ const COUNTDOWN_MS = 15_000;
 const ROUNDS = 3;
 const OUT_MS = 1500;
 const ROUND_TIMEOUT_MS = 30_000;
+const SETTLE_MS = 2000;
 const PRESENT_SHARE = 0.8;
 const STILL_MAX_MEAN_PX = 1.5;
 const STILL_MAX_P95_PX = 4;
 const RECOVERY_MAX_MS = 500;
 
 type Phase = "intro" | "countdown" | "waitTracked" | "still" | "goOut" | "comeBack" | "done";
-type Round = { round: number; recoveryMs: number | null; poseAfterInMs: number | null; trackedAfterPoseMs: number | null };
+type Round = {
+  round: number;
+  recoveryMs: number | null;
+  poseAfterInMs: number | null;
+  trackedAfterPoseMs: number | null;
+  error: string | null;
+};
 
 class Motion {
   private readonly prev: Float32Array;
@@ -82,6 +89,7 @@ export class GateTest {
   private lastText = "";
   private stillMs = 0;
   private lastFrame = 0;
+  private prevTracked = false;
   private raw = new Motion();
   private smooth = new Motion();
   private coverages: number[] = [];
@@ -90,6 +98,7 @@ export class GateTest {
   private outSince = 0;
   private inAt: number | null = null;
   private poseAt: number | null = null;
+  private trackedAt: number | null = null;
   private readonly rounds: Round[] = [];
   private stillResult: unknown = null;
 
@@ -127,7 +136,7 @@ export class GateTest {
         break;
       case "still":
         if (tracked) {
-          this.stillMs += dt;
+          if (this.prevTracked) this.stillMs += dt;
           this.raw.add(raw);
           this.smooth.add(smooth);
           if (tracker.maskFresh) this.coverages.push(tracker.coverage);
@@ -135,11 +144,12 @@ export class GateTest {
           this.raw.gap();
           this.smooth.gap();
         }
+        this.prevTracked = tracked;
         this.show(`Stand still with your arms down · ${Math.ceil((STILL_MS - this.stillMs) / 1000)} s`);
         if (this.stillMs >= STILL_MS) {
           this.stillResult = { trackedSeconds: round(this.stillMs / 1000), raw: this.raw.summary(), smooth: this.smooth.summary() };
           const sorted = [...this.coverages].sort((a, b) => a - b);
-          this.coverageRef = sorted[Math.floor(sorted.length / 2)] ?? 0;
+          this.coverageRef = Math.max(0.01, sorted[Math.floor(sorted.length / 2)] ?? 0);
           this.go("goOut", now);
         }
         break;
@@ -147,24 +157,30 @@ export class GateTest {
         this.show(`Round ${this.round}/${ROUNDS}: walk out of the frame to the side`);
         if (tracker.found || body.state !== "none") this.outSince = now;
         else if (now - this.outSince >= OUT_MS) this.go("comeBack", now);
+        if (now - this.phaseStart > ROUND_TIMEOUT_MS) this.endRound("never left the frame");
         break;
       case "comeBack":
         this.show(`Round ${this.round}/${ROUNDS}: walk back in and face the camera`);
         if (this.inAt === null && tracker.maskFresh && tracker.coverage >= this.coverageRef * PRESENT_SHARE) this.inAt = now;
         if (this.poseAt === null && tracker.found) this.poseAt = now;
-        if (body.state === "tracked") this.endRound(now);
-        else if (now - this.phaseStart > ROUND_TIMEOUT_MS) this.endRound(null);
+        if (this.trackedAt === null && body.state === "tracked") this.trackedAt = now;
+        if (this.trackedAt !== null && (this.inAt !== null || now - this.trackedAt > SETTLE_MS)) this.endRound(null);
+        else if (now - this.phaseStart > ROUND_TIMEOUT_MS) this.endRound("not tracked within 30 s");
         break;
     }
   }
 
-  private endRound(trackedAt: number | null) {
-    const inAt = this.inAt ?? trackedAt;
+  // Tracking can lock before the body counts as "in" (mask ≥ 80%); that round's recovery is 0.
+  private endRound(error: string | null) {
+    const { inAt, poseAt, trackedAt } = this;
+    const diff = (a: number | null, b: number | null) => (a === null || b === null ? null : Math.round(a - b));
+    const recovery = diff(trackedAt, inAt);
     this.rounds.push({
       round: this.round,
-      recoveryMs: trackedAt === null || inAt === null ? null : Math.round(Math.max(0, trackedAt - inAt)),
-      poseAfterInMs: this.poseAt === null || inAt === null ? null : Math.round(this.poseAt - inAt),
-      trackedAfterPoseMs: trackedAt === null || this.poseAt === null ? null : Math.round(trackedAt - this.poseAt),
+      recoveryMs: recovery === null ? null : Math.max(0, recovery),
+      poseAfterInMs: diff(poseAt, inAt),
+      trackedAfterPoseMs: diff(trackedAt, poseAt),
+      error: error ?? (inAt === null ? "body never reached 80% of its standing-still mask size" : null),
     });
     if (this.round++ < ROUNDS) this.go("goOut", performance.now());
     else this.finish();
@@ -201,6 +217,7 @@ export class GateTest {
     this.outSince = now;
     this.inAt = null;
     this.poseAt = null;
+    this.trackedAt = null;
   }
 
   private show(text: string) {
