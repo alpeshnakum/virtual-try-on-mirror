@@ -79,6 +79,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - Every phase has an exit gate in `docs/project-plan.md`. Measure it; don't estimate it. Record numbers in `docs/phaseN-report.md` and `PROGRESS.md`.
 - Performance claims need a benchmark run (`spike/benchmark/` or the app's debug overlay), with the person actually in frame. With nobody in frame the pose detector runs every frame and numbers are not representative.
 - Before asking the user to do something physical (stand in frame, point the camera, plug in the phone), prepare everything first and ask once with clear numbered steps.
+- Without the phone, test with Chrome's fake camera: `FAKE_VIDEO=<clip> node tools/launch.mjs stats 15`. Chrome names the device after the file path, so keep clips in a folder whose name contains `fake` or the app's camera filter rejects them. Test clips of people stay outside the repo.
 - Physical tests must show a live camera preview and start only when the user clicks (`node run.mjs guided <label>`). Never start them on a fixed timer: the user can't see where to point the phone or when to be ready.
 
 ---
@@ -110,7 +111,8 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 | Technical approach | `docs/approach.md` |
 | Phase reports | `docs/phaseN-report.md` |
 | Phase 0 benchmark spike | `spike/benchmark/` |
-| Mirror app (from Phase 1) | `app/` (to be created) |
+| Mirror app | `app/` (`src/` code, `tools/launch.mjs` Chrome launcher, `results/` test output) |
+| Garment image candidates | `docs/garment-candidates.md` |
 
 ---
 
@@ -121,6 +123,13 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 fuser -v /dev/video0   # must show no stale readers first
 scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x1080 \
   --camera-fps=30 --no-audio --v4l2-sink=/dev/video0 --no-playback
+
+# mirror app
+cd app && npm install && npm run dev        # http://localhost:5173 (?debug overlay, ?test gate test)
+npm run mirror                              # Chrome full screen on the app
+npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
+node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
+FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)
 
 # phase 0 benchmark
 cd spike/benchmark && npm install && npm run dev

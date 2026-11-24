@@ -92,6 +92,26 @@ Chronological log of every working session: what was asked, what was done, decis
 - 60-minute USB run finished at 5:08 PM: 30.1 fps avg, min 29.4, 0 stalls, battery 83% → 75%, max 43.6 °C, no throttling. **Phase 0 exit gate passed.**
 - Plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p; multiclass dropped; hand tracking only when needed.
 
+- **Phase 1 started** (user: "continue with the next phase and commit and push everything"; mid-way: "use multiple agents" and "commit and push time to time").
+  - Built `app/`:
+    - camera with auto-reconnect that releases `/dev/video0` while waiting
+    - pose full + selfie segmentation on GPU
+    - One Euro smoothing
+    - framing states with big guidance text (mirror-aware left/right)
+    - debug overlay
+    - guided gate test (`npm run gate`)
+    - Chrome launcher with fake-camera support
+  - Gate criteria made measurable in the plan: ≤ 1.5 px/frame avg and ≤ 4 px p95 standing still; recovery < 500 ms.
+  - Parallel agents:
+    - **Code review:** 2 bugs and 8 risks found and fixed. Two points were rejected after checking: the left/right wording is correct for a mirror, and 720p capture is intentional (Phase 0 gate).
+    - **Test clips:** a Wikimedia CC BY-SA photo turned into still and walk-in/out clips. They stay in the scratchpad, never committed.
+    - **Garment shortlist:** 24 candidates, 10 starred, in `docs/garment-candidates.md`. This is Phase 2 groundwork done early because it doesn't touch the camera.
+  - Fake-camera results: still clip smoothed jitter 0.1 px/frame (raw 0.4), 25–29 fps; walk clip recovery 250–317 ms.
+  - Gotcha: Chrome's fake camera is named after the file path, so test clips must be in a folder containing `fake` (documented in `CLAUDE.md`).
+  - Commits pushed to `development` after each step.
+- Seen in the Phase 0 benchmark screenshot: the "person" test was done sitting close to the camera at the office desk, with coworkers in the background. Fine for the speed numbers. But other people in view will break the Phase 1 walk-out rounds, because the pose detector finds them instead.
+
 **Pending**
+- Phase 1 exit gate with the real camera: phone on USB, `npm run gate`, stand still 10 s, walk out/in 3×, then restart the stream to check auto-reconnect. Needs nobody else in view.
+- User to pick 8–10 garments from `docs/garment-candidates.md`.
 - Carried forward from Phase 0: a charger or powered hub so the phone holds charge all day; final physical setup (mount ~1.3 m, front light).
-- Next: Phase 1, live tracking foundation (`app/` scaffold, camera module, pose + seg loop, smoothing, tracking states, debug overlay).

@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -48,21 +48,28 @@ Report: `docs/phase0-report.md`
 
 ---
 
-## 🦴 Phase 1 — Live Tracking Foundation
+## 🦴 Phase 1 — Live Tracking Foundation 🚧 In progress (started 2026-11-24)
 
-- [ ] Project scaffold (`app/`, Vite + TypeScript), config, run scripts
-- [ ] Camera module: pick `/dev/video0`, mirror view, auto-reconnect
-- [ ] Pose + segmentation loop, frame scheduling
-- [ ] Keypoint smoothing (One Euro filter)
-- [ ] Tracking states and on-screen guidance
-- [ ] Debug overlay (skeleton, fps, confidence, latency)
+Report: `docs/phase1-report.md`
+
+- [x] Project scaffold (`app/`, Vite + TypeScript), config, run scripts (`npm run dev | mirror | gate`)
+- [x] Camera module: picks "OPPO Webcam", mirrored view, auto-reconnect that releases `/dev/video0` while waiting
+- [x] Pose full + selfie segmentation loop on GPU, one frame per `requestVideoFrameCallback`
+- [x] Keypoint smoothing (One Euro filter, allocation-free)
+- [x] Tracking states (none / partial / too close / too far / sideways / tracked) with hysteresis and big on-screen guidance
+- [x] Debug overlay (`d`): skeleton, raw points, fps, pose/seg ms, state, shoulder width, mask coverage, camera status; `m` mask view
+- [x] Guided gate test (`npm run gate`) and measurable gate criteria in the plan
+- [x] Smoke check on Chrome's test pattern: camera live 1280×720, 17.5–19.7 fps with nobody in frame
+- [x] Code review by a second agent: 2 bugs + 8 risks fixed (gate recovery could read 0 ms, hidden load error, hanging camera open, still-time gaps, goOut timeout, Chrome outliving the launcher)
+- [x] Fake-camera check with test clips of a person: still clip tracked at 25–29 fps, smoothed jitter 0.1 px/frame (raw 0.4); walk clip recovery 317 / 250 / 283 ms
+- [ ] Exit gate with the user: stand still 10 s (≤ 1.5 px/frame avg, ≤ 4 px p95) · walk out/in 3× (recovery < 500 ms) · camera reconnect after restarting the stream
 
 ## 👕 Phase 2 — Garment Sourcing & Asset Pipeline
 
 - [ ] `garment.json` format + layer templates per type
 - [ ] Background removal (rembg)
 - [ ] Garment Editor (split layers, place anchors, preview)
-- [ ] ~20 candidate images shortlisted (CC/free licenses), user approves 8–10
+- [~] 24 candidate images shortlisted with licenses (`docs/garment-candidates.md`, 10 starred, done early on 2026-11-24 in parallel with Phase 1); waiting for the user to pick 8–10. Gaps: striped full-sleeve tee, flat dark polo, check shirt without share-alike, hoodie with sleeves spread
 - [ ] First 3 half-sleeve garments prepared
 
 ## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
