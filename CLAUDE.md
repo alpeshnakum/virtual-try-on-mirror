@@ -27,7 +27,7 @@ Before reading code or making changes, read these in order:
 | `docs/phaseN-report.md` | Measurements and findings for the phase being worked on |
 | `CLAUDE.md` | When work reveals a new rule, convention, gotcha or workaround future work must know |
 
-Dates are always absolute (`2026-11-24`), never "today" or "yesterday".
+Dates are always absolute (`2026-11-24`), never "today" or "yesterday". Times are always 12-hour with AM/PM (`4:08 PM`), in docs and in replies to the user.
 
 ---
 

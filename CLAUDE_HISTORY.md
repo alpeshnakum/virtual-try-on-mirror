@@ -87,5 +87,11 @@ Chronological log of every working session: what was asked, what was done, decis
 **Lessons**
 - Before a physical test, tell the user the steps and let them start it themselves. Fixed timers left them guessing.
 
+- User asked for all times in 12-hour format with AM/PM. Applied to docs and replies; rule added to `CLAUDE.md`.
+- The user moved the phone mid-run (couldn't hold it for an hour); the cable stayed in and the stream didn't drop.
+- 60-minute USB run finished at 5:08 PM: 30.1 fps avg, min 29.4, 0 stalls, battery 83% → 75%, max 43.6 °C, no throttling. **Phase 0 exit gate passed.**
+- Plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p; multiclass dropped; hand tracking only when needed.
+
 **Pending**
-- Phase 0: finish the 60-minute USB run, then the exit gate check; charging while streaming; physical setup check (front light, mount).
+- Carried forward from Phase 0: a charger or powered hub so the phone holds charge all day; final physical setup (mount ~1.3 m, front light).
+- Next: Phase 1, live tracking foundation (`app/` scaffold, camera module, pose + seg loop, smoothing, tracking states, debug overlay).

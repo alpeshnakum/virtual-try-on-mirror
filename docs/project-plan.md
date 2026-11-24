@@ -52,9 +52,9 @@ A "magic mirror" running on this PC. The Oppo phone acts as the camera and the S
 |---|---|
 | Camera bridge | scrcpy (`--video-source=camera --v4l2-sink=/dev/video0 --no-playback`) + v4l2loopback |
 | App | TypeScript + Vite, Chrome kiosk |
-| Body tracking | MediaPipe Tasks Vision: Pose Landmarker (lite/full) |
-| Person mask | MediaPipe Image Segmenter (selfie / multiclass) for occlusion, body width and hair/face |
-| Hand control | MediaPipe Hand Landmarker / Gesture Recognizer |
+| Body tracking | MediaPipe Tasks Vision: Pose Landmarker **full, GPU, 720p** (Phase 0: 29.4 fps with segmentation; lite is the fallback) |
+| Person mask | MediaPipe Image Segmenter, **selfie** model, for occlusion and body width. Multiclass (hair/face) measured 10.6 fps in Phase 0, so it is dropped |
+| Hand control | MediaPipe Hand Landmarker / Gesture Recognizer, **not every frame** (27–36 ms per frame in Phase 0): only while a wrist is raised, or every 2nd–3rd frame, or simple gestures from pose wrist points |
 | Rendering | WebGL 2D mesh warping (PixiJS mesh or raw WebGL) |
 | Garment prep | rembg (Python, MIT, offline) + in-app Garment Editor |
 | Storage | Local folders + JSON manifest (no database) |
@@ -218,6 +218,7 @@ Durations are rough working-day estimates. Every phase ends at an exit gate that
    - swipe left/right to change garment
    - open palm for the menu
    - wireless keyboard/mouse fallback
+   - keep ≥ 20 fps: hand tracking costs 27–36 ms, so run it only when needed (see §4)
 4. Snapshot: countdown → local save → on-screen preview; compare last two snapshots side by side.
 5. Idle/attract screen when nobody is present; auto-reset after 30 s empty (clears snapshots).
 6. First-use hints: where to stand, how to use gestures.
