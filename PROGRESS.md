@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -37,12 +37,13 @@ Report: `docs/phase0-report.md`
 - [x] Smoke benchmark (nobody in frame, not representative): camera 27.6 fps; pose full GPU 14.5 fps (63 ms avg); pose + seg + hands 9.7 fps (98 ms)
 - [x] Gotchas found and documented in `CLAUDE.md`: stale `/dev/video0` reader blocks scrcpy (monitor fixed to kill its reader); OPPO Camera app evicts the stream; phone must be unlocked when the camera starts
 - [x] USB stability: 42.6 min at 29.9 fps avg, 0 stalls, no throttling, until the cable was unplugged (~11:58)
-- [ ] Full 60-min USB run with the phone mounted
+- [x] Test page reworked: live mirrored camera preview, big on-screen steps, each test starts on a button click (`node run.mjs guided <label>`); a first timer-based attempt failed because the user didn't know where to point the phone
+- [x] Latency test over USB: median **116.7 ms**, p90 150 ms (20 samples)
+- [x] Full benchmark with a person in frame: pose full + seg GPU 720p **29.4 fps**; pose lite GPU 29.6; hands cost 27–36 ms (drops to ~17 fps); multiclass seg too slow (10.6 fps)
+- [~] Full 60-min USB run with the phone in place (started 2026-11-24 ~16:08)
 - [ ] Charging while streaming: the PC port held the battery at 20% (not charging up); try a USB 3 port, powered hub or pass-through charger
-- [ ] Full benchmark with a person standing 1.5–2 m in frame (phone landscape, chest height)
-- [ ] Latency test over USB (back camera pointed at the monitor)
 - [ ] Physical setup check: phone mount height, distance, front lighting (current desk is backlit by a window)
-- [ ] Exit gate: stream stable 1 h over USB · camera latency < 150 ms · pose + segmentation ≥ 20 fps at 720p
+- [~] Exit gate: stream stable 1 h over USB (running) · camera latency < 150 ms ✅ · pose + segmentation ≥ 20 fps at 720p ✅
 - [ ] If the gate fails: lite model, lower resolution, segmentation every 2nd frame, or Python fallback
 
 ---

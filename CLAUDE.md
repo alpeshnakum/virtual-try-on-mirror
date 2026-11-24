@@ -79,6 +79,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - Every phase has an exit gate in `docs/project-plan.md`. Measure it; don't estimate it. Record numbers in `docs/phaseN-report.md` and `PROGRESS.md`.
 - Performance claims need a benchmark run (`spike/benchmark/` or the app's debug overlay), with the person actually in frame. With nobody in frame the pose detector runs every frame and numbers are not representative.
 - Before asking the user to do something physical (stand in frame, point the camera, plug in the phone), prepare everything first and ask once with clear numbered steps.
+- Physical tests must show a live camera preview and start only when the user clicks (`node run.mjs guided <label>`). Never start them on a fixed timer: the user can't see where to point the phone or when to be ready.
 
 ---
 
@@ -123,6 +124,7 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 
 # phase 0 benchmark
 cd spike/benchmark && npm install && npm run dev
+node run.mjs guided <label>                  # preview + click-to-start latency and benchmark
 node run.mjs bench <label> ["only=0,3,11"]   # configs by index, see src/main.ts
 node run.mjs latency <label>
 python3 monitor.py <minutes> <label> <adb-serial>
