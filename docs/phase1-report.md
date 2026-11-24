@@ -19,6 +19,11 @@ Status: **in progress** (started 2026-11-24). Built and checked without the phon
 - `tsc` strict: clean.
 - Chrome test pattern instead of the phone (`FAKE_VIDEO=pattern node tools/launch.mjs stats 12`), 2026-11-24: camera "live" at 1280×720, state "none", **17.5–19.7 fps** with nobody in frame (pose detector re-runs every frame, 38–48 ms). With a person tracked, Phase 0 measured ~29 fps for the same models.
 
+- Fake camera with test clips of a person (CC BY-SA 4.0 photo from Wikimedia Commons, used locally only, never committed), 2026-11-24. Chrome plays a local file as the webcam; the device is named after the file path, so the clip must sit in a folder whose name contains `fake` to pass the camera filter.
+  - **Still clip** (person centered, 8.8% shoulder width, light sensor noise): state "tracked", 25–29 fps (Chrome also spends CPU decoding the MJPEG clip), person mask 7.8% of the frame. Skeleton lines up with the mirrored video (checked on a screenshot). Standing-still points: raw 0.4 px/frame avg, 1.8 px p95 → **smoothed 0.1 px avg, 0.3 px p95**. Walk-out rounds correctly time out with "never left the frame".
+  - **Walk clip** (person slides out to the right, gone 3 s, slides back, 3×): every round recovered, **317 / 250 / 283 ms** after the body was back in frame (pose found within 0–33 ms; the rest is the smoothing lag and the 150 ms "tracked" hold).
+- Independent code review: fixed a recovery bug (a round could report 0 ms when the body never counted as "in"), a hidden model-load error, camera opens that could hang forever, still-time counting untracked gaps, a missing timeout when the person never leaves, and Chrome possibly outliving the launcher.
+
 ## Exit gate (to measure)
 - Standing still 10 s: smoothed shoulders/elbows/hips ≤ 1.5 px per frame on average and ≤ 4 px at p95 (1920×1080).
 - Walk out and back in, 3 rounds: tracked again < 500 ms after the body is back in frame.
