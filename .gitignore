@@ -30,3 +30,4 @@ app/tools/garment-prep/models/
 # local tool state
 .claude/settings.local.json
 __pycache__/
+app/.cert/

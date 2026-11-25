@@ -10,7 +10,8 @@
     "mirror": "node tools/launch.mjs mirror",
     "gate": "node tools/launch.mjs gate",
     "garments": "bash scripts/prepare-garments.sh",
-    "phone": "bash scripts/phone.sh"
+    "phone": "bash scripts/phone.sh",
+    "lan": "bash scripts/dev-cert.sh && LAN=1 vite --port 5173 --strictPort"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

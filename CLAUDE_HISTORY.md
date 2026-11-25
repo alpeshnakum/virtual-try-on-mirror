@@ -152,6 +152,8 @@ Chronological log of every working session: what was asked, what was done, decis
 
 - 2:43 PM onward: user confirmed Phase 2 is not fully closed (≤ 10-minute hand timing pending). User tried `http://192.168.29.26:5173` and got ERR_CONNECTION_REFUSED: the dev server only listens on 127.0.0.1, and Chrome would block the camera on a plain-http LAN address anyway. User then asked to test on the phone: added `npm run phone` (adb reverse over USB, phone opens `http://localhost:5173/?camera=front`, a secure context), `?camera=front|back`, a canvas that follows portrait video, and responsive text. The PC path was re-checked on the Chrome test pattern.
 - User asked what Phases 1 and 2 include, since the mirror only shows messages like "Step back". Explained: Phase 1 is tracking only (press `d` to see it); Phase 2 is the garment prep tools (`/editor.html`); shirts first appear on the body in Phase 3.
+- User wanted plain `http://192.168.29.26:5173` on an iPhone over Wi-Fi rather than USB. Explained that iPhone browsers block the camera on plain http, so added `npm run lan`: https on the LAN with a self-signed certificate (regenerated when the PC's IP changes), front camera by default on touch devices, and the editor's save endpoint limited to loopback. Verified from the LAN address that the page and model load and that saving is refused. `ufw` is active, so the user must open port 5173 for the 192.168.29.0/24 network once (needs sudo).
+- Gotcha repeated: `pkill -f 'vite --port 5199'` killed my own shell (exit 144), because the pattern was in its command line. Added to `CLAUDE.md`: kill by pid.
 
 **Lessons**
 - Give parallel helpers disjoint files and freeze shared inputs (cutouts) before others build on them. That worked: no conflicts across 5 helpers.

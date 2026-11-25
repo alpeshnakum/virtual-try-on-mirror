@@ -59,7 +59,12 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - **The phone's Camera app steals the camera.** Opening OPPO Camera evicts scrcpy ("Camera disconnected" → crash). Keep it closed while the mirror runs.
 - **The phone must be unlocked when the camera starts.** After that the stream keeps running with the screen off.
 - **Never store the phone PIN** in any file, script, commit or memory. Ask the user when an unlock is needed.
-- **Testing on the phone itself:** use `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173/?camera=front` on the phone (`npm run phone`). Don't expose the dev server on the LAN: Chrome blocks the camera on plain-http network addresses, and the editor's save endpoint would be reachable from other devices. The phone browser and scrcpy can't share the camera; stop the `webcam` stream first.
+- **Testing on a phone's own browser and camera:**
+  - **Same Wi-Fi (any phone, incl. iPhone):** `npm run lan` serves `https://<PC-IP>:5173` with a self-signed certificate (`scripts/dev-cert.sh`, `app/.cert/`, git-ignored, regenerated when the IP changes). Phone browsers only allow the camera on https or localhost, so plain `http://192.168.x.x:5173` can never work. The phone must accept the certificate warning once. `ufw` is active on this PC, so the port needs `sudo ufw allow from 192.168.29.0/24 to any port 5173 proto tcp`.
+  - **USB (Android):** `npm run phone` uses `adb reverse tcp:5173 tcp:5173` so the phone opens `http://localhost:5173`.
+  - Touch devices default to the front camera (`?camera=front|back` overrides). The editor's save endpoint only accepts requests from this PC (loopback), even on the LAN server.
+  - The Android phone's browser and scrcpy can't share its camera; stop the `webcam` stream first.
+- **Never `pkill -f <pattern>` where the pattern appears in your own command line** (e.g. `pkill -f 'vite --port 5199'`): it kills the shell running it (exit 144). Kill by pid from `ss -ltnp` instead.
 - The user's own `webcam` shell script (outside this repo) can also start the stream; it asks for connection, camera and display mode interactively.
 
 ---
@@ -135,7 +140,8 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 cd app && npm install && npm run dev        # http://localhost:5173 (?debug overlay, ?test gate test)
 npm run mirror                              # Chrome full screen on the app (starts the server itself if needed)
 npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
-npm run phone [-- back]                     # open the app on the phone's own browser + camera via adb reverse (stop the webcam stream first)
+npm run lan                                 # https://<PC-IP>:5173 for a phone on the same Wi-Fi (self-signed cert; accept the warning once)
+npm run phone [-- back]                     # Android over USB via adb reverse (stop the webcam stream first)
 node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
 FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)
 
