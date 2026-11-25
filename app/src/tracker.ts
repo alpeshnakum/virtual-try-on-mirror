@@ -13,6 +13,8 @@ export class Tracker {
   poseMs = 0;
   segMs = 0;
   readonly landmarks = new Float32Array(LANDMARKS * 2);
+  // MediaPipe world landmarks: metres, origin between the hips, axes as the image (x right, y down, z away).
+  readonly world = new Float32Array(LANDMARKS * 3);
   readonly visibility = new Float32Array(LANDMARKS);
   readonly mask = new ImageData(MASK_W, MASK_H);
   private pose: PoseLandmarker | null = null;
@@ -39,14 +41,19 @@ export class Tracker {
 
   process(video: HTMLVideoElement, timestamp: number, wantMask: boolean) {
     const t0 = performance.now();
-    const pose = this.pose!.detectForVideo(video, timestamp).landmarks[0];
+    const result = this.pose!.detectForVideo(video, timestamp);
+    const pose = result.landmarks[0];
+    const world = result.worldLandmarks[0];
     const t1 = performance.now();
-    this.found = !!pose;
-    if (pose) {
+    this.found = !!pose && !!world;
+    if (pose && world) {
       for (let i = 0; i < LANDMARKS; i++) {
         this.landmarks[2 * i] = pose[i].x;
         this.landmarks[2 * i + 1] = pose[i].y;
         this.visibility[i] = pose[i].visibility;
+        this.world[3 * i] = world[i].x;
+        this.world[3 * i + 1] = world[i].y;
+        this.world[3 * i + 2] = world[i].z;
       }
     }
     const seg = this.segmenter!.segmentForVideo(video, timestamp);
