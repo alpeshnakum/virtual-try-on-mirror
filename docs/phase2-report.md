@@ -54,5 +54,35 @@ First three for Phase 3: tee-white, tee-black-print, shirt-madras.
   - faint seams at mesh edges
   - one polygon per layer
 
-## Photo pipeline
-See the pipeline section below once it is filled in.
+## Photo pipeline (`npm run garments`)
+- `scripts/prepare-garments.sh` creates a Python 3.12 venv with uv (system Python 3.14 has no onnxruntime wheels), then runs `tools/garment-prep/prepare.py`:
+  1. Downloads the source with a generic User-Agent, retrying on Wikimedia 429s.
+  2. Fixes EXIF rotation and converts the colour profile to sRGB.
+  3. Applies `crop`, then removes the background.
+  4. Trims to the garment plus 16 px, caps the long side at 2048 px, cleans edge colour, and writes `cutout.png` and `image` back to `garment.json`.
+  5. Never overwrites an existing cutout without `--force`.
+- Requirements are pinned (rembg 2.0.88, onnxruntime 1.32.0). Models live in `tools/garment-prep/models/` (git-ignored).
+- **Model comparison on all 10 images.** `birefnet-general` (MIT) is the default, and `--model` only allows these four:
+
+  | Model | License | Result |
+  |---|---|---|
+  | u2net | Apache-2.0 | soft edges, halos on the black tee |
+  | isnet-general-use | Apache-2.0 | holes in the madras check, lost the jersey's white piping |
+  | birefnet-general-lite | MIT | filled the white tee's neck opening |
+  | **birefnet-general** | MIT | **correct on all 10**, crisp edges |
+
+- Speed: 20–27 s per image on CPU (229 s for all 10). The first run downloads ~900 MB of model.
+- **Memory:** onnxruntime's memory arena pushed peak RAM to 10.3 GB and caused swapping. With it disabled, peak is 8.2 GB and the slow image dropped from 55 s to ~20 s.
+
+| id | Cutout | Still to erase in the editor |
+|---|---|---|
+| tee-white | 2048×1800 | nothing |
+| tee-black-print | 1285×2048 | hanger hook and wooden hanger (top centre, also visible inside the neckline) |
+| jersey-stripes | 1282×2048 | black hanger and hook (top centre) |
+| shirt-olive | 1557×2048 | mannequin neck, stand pole below the hem, thin grey shadow along the image-right sleeve |
+| shirt-madras | 2003×2048 | nothing |
+| shirt-cream | 2048×1812 | nothing (cropped above the ruler; up to ~10 px of hem lost) |
+| hoodie-taupe | 1584×2048 | clothes rail across the top, wire hanger inside the hood, hand and forearm over the image-right shoulder (a crop may be easier) |
+| hoodie-yellow | 1589×2048 | dress-form neck inside the hood opening |
+| jacket-denim | 1791×2048 | clamp and rod across the top, wooden hanger in the collar (a crop may be easier) |
+| jacket-bomber | 1490×2048 | stand pole stub below the hem |
