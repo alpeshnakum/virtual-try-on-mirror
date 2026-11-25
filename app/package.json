@@ -4,14 +4,13 @@
   "type": "module",
   "scripts": {
     "postinstall": "bash scripts/setup-assets.sh",
-    "dev": "vite --port 5173 --strictPort",
+    "dev": "node tools/dev-server.mjs",
     "build": "tsc -p . && vite build",
     "typecheck": "tsc -p .",
     "mirror": "node tools/launch.mjs mirror",
     "gate": "node tools/launch.mjs gate",
     "garments": "bash scripts/prepare-garments.sh",
-    "phone": "bash scripts/phone.sh",
-    "lan": "bash scripts/dev-cert.sh && LAN=1 vite --port 5173 --strictPort"
+    "phone": "bash scripts/phone.sh"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

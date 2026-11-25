@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -6,7 +6,6 @@ import { defineConfig, type Plugin } from "vite";
 const GARMENT_ID = /^[a-z0-9-]+$/;
 const MAX_BODY = 5 * 1024 * 1024;
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
-const cert = (file: string) => readFileSync(fileURLToPath(new URL(`.cert/${file}`, import.meta.url)));
 
 // Dev only: the Garment Editor saves garment.json files through POST /__api/garments/<id>.
 function garmentApi(): Plugin {
@@ -24,7 +23,7 @@ function garmentApi(): Plugin {
         const id = (req.url ?? "").split("?")[0].replace(/^\//, "");
         const dir = join(server.config.publicDir, "garments", id);
         if (!GARMENT_ID.test(id) || !existsSync(dir)) return reply(404, `unknown garment "${id}"`);
-        // Only this PC may write: blocks other devices on the Wi-Fi (npm run lan) and other sites
+        // Only this PC may write: blocks other devices on the Wi-Fi (npm run dev listens on the LAN) and other sites
         // open in the browser (no-cors text/plain POST) from overwriting garments.
         const origin = req.headers.origin;
         if (
@@ -63,7 +62,6 @@ function garmentApi(): Plugin {
 
 export default defineConfig({
   plugins: [garmentApi()],
-  server: process.env.LAN === "1" ? { host: true, https: { key: cert("dev.key"), cert: cert("dev.crt") } } : {},
   build: {
     rolldownOptions: {
       input: {

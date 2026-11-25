@@ -60,7 +60,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - **The phone must be unlocked when the camera starts.** After that the stream keeps running with the screen off.
 - **Never store the phone PIN** in any file, script, commit or memory. Ask the user when an unlock is needed.
 - **Testing on a phone's own browser and camera:**
-  - **Same Wi-Fi (any phone, incl. iPhone):** `npm run lan` serves `https://<PC-IP>:5173` with a self-signed certificate (`scripts/dev-cert.sh`, `app/.cert/`, git-ignored, regenerated when the IP changes). Phone browsers only allow the camera on https or localhost, so plain `http://192.168.x.x:5173` can never work. The phone must accept the certificate warning once. `ufw` is active on this PC, so the port needs `sudo ufw allow from 192.168.29.0/24 to any port 5173 proto tcp`.
+  - **Same Wi-Fi (any phone, incl. iPhone):** `npm run dev` (`tools/dev-server.mjs`) serves plain http on 5173 to this PC and redirects every other device to https on 5174, using a self-signed certificate (`scripts/dev-cert.sh` → git-ignored `app/.cert/`, regenerated when the PC's IP changes). Phone browsers only allow the camera on https or localhost, so the phone must accept the certificate warning once. A single port can't serve both protocols here: Node's TLS reads the raw socket handle, so sniffing the first byte and re-emitting hangs the handshake. The firewall (ufw) is inactive; rules allowing 192.168.29.0/24 to 5173 and 5174 exist in case it is turned on.
   - **USB (Android):** `npm run phone` uses `adb reverse tcp:5173 tcp:5173` so the phone opens `http://localhost:5173`.
   - Touch devices default to the front camera (`?camera=front|back` overrides). The editor's save endpoint only accepts requests from this PC (loopback), even on the LAN server.
   - The Android phone's browser and scrcpy can't share its camera; stop the `webcam` stream first.
@@ -137,10 +137,9 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
   --camera-fps=30 --no-audio --v4l2-sink=/dev/video0 --no-playback
 
 # mirror app
-cd app && npm install && npm run dev        # http://localhost:5173 (?debug overlay, ?test gate test)
+cd app && npm install && npm run dev        # http://localhost:5173 (?debug, ?test); phones on Wi-Fi: http://<PC-IP>:5173 → https :5174
 npm run mirror                              # Chrome full screen on the app (starts the server itself if needed)
 npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
-npm run lan                                 # https://<PC-IP>:5173 for a phone on the same Wi-Fi (self-signed cert; accept the warning once)
 npm run phone [-- back]                     # Android over USB via adb reverse (stop the webcam stream first)
 node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
 FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)

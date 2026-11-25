@@ -62,7 +62,7 @@ Report: `docs/phase1-report.md`
 - [x] Smoke check on Chrome's test pattern: camera live 1280×720, 17.5–19.7 fps with nobody in frame
 - [x] Code review by a second agent: 2 bugs + 8 risks fixed (gate recovery could read 0 ms, hidden load error, hanging camera open, still-time gaps, goOut timeout, Chrome outliving the launcher)
 - [x] Phone test mode (2026-11-25): `npm run phone` opens the app in the phone's own browser with its front/back camera over USB (`adb reverse`); `?camera=front|back`; canvas follows the video's shape (portrait works); guidance text scales to small screens
-- [x] Wi-Fi phone test (2026-11-25): `npm run lan` serves https://<PC-IP>:5173 with a self-signed certificate so an iPhone on the same Wi-Fi can use its camera; touch devices default to the front camera; editor saves locked to this PC. Checked from the LAN address: page and 9 MB model load, save rejected (403)
+- [x] Wi-Fi phone test (2026-11-25): `npm run dev` now also serves phones on the Wi-Fi: `http://<PC-IP>:5173` redirects to https on 5174 with a self-signed certificate so an iPhone can use its camera. Browser-tested as PC and as an emulated phone (redirect, secure context, camera live, live reload connected); touch devices default to the front camera; editor saves locked to this PC. Checked from the LAN address: page and 9 MB model load, save rejected (403)
 - [x] Fake-camera check with test clips of a person: still clip tracked at 25–29 fps, smoothed jitter 0.1 px/frame (raw 0.4); walk clip recovery 317 / 250 / 283 ms
 - [ ] Exit gate with the user: stand still 10 s (≤ 1.5 px/frame avg, ≤ 4 px p95) · walk out/in 3× (recovery < 500 ms) · camera reconnect after restarting the stream
 
