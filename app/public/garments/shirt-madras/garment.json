@@ -1,0 +1,186 @@
+{
+  "id": "shirt-madras",
+  "name": "Madras Check Shirt",
+  "type": "shirt",
+  "sleeve": "half",
+  "color": "pink and blue",
+  "design": "madras check, collar",
+  "source": {
+    "page": "https://commons.wikimedia.org/wiki/File:Madraskarohemd_Sir_Oliver.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Madraskarohemd_Sir_Oliver.jpg",
+    "author": "Labegola",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Photo: Labegola, CC BY-SA 3.0"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 2003,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {
+    "sleeveLeft": [
+      [
+        1527,
+        347
+      ],
+      [
+        1503,
+        490
+      ],
+      [
+        1507,
+        690
+      ],
+      [
+        1566,
+        834
+      ],
+      [
+        1720,
+        1070
+      ],
+      [
+        2003,
+        1070
+      ],
+      [
+        2003,
+        560
+      ],
+      [
+        1545,
+        335
+      ]
+    ],
+    "sleeveRight": [
+      [
+        478,
+        378
+      ],
+      [
+        500,
+        530
+      ],
+      [
+        521,
+        700
+      ],
+      [
+        464,
+        838
+      ],
+      [
+        300,
+        1080
+      ],
+      [
+        0,
+        1080
+      ],
+      [
+        0,
+        420
+      ],
+      [
+        410,
+        347
+      ]
+    ],
+    "collar": [
+      [
+        725,
+        200
+      ],
+      [
+        801,
+        60
+      ],
+      [
+        941,
+        12
+      ],
+      [
+        1112,
+        20
+      ],
+      [
+        1222,
+        140
+      ],
+      [
+        1258,
+        230
+      ],
+      [
+        1318,
+        512
+      ],
+      [
+        1130,
+        350
+      ],
+      [
+        1000,
+        478
+      ],
+      [
+        880,
+        390
+      ],
+      [
+        705,
+        512
+      ]
+    ]
+  },
+  "anchors": {
+    "neckCenter": [
+      982,
+      470
+    ],
+    "neckLeft": [
+      1252,
+      232
+    ],
+    "neckRight": [
+      725,
+      205
+    ],
+    "shoulderLeft": [
+      1527,
+      347
+    ],
+    "shoulderRight": [
+      478,
+      378
+    ],
+    "armpitLeft": [
+      1566,
+      834
+    ],
+    "armpitRight": [
+      464,
+      838
+    ],
+    "sleeveEndLeft": [
+      1866,
+      882
+    ],
+    "sleeveEndRight": [
+      132,
+      878
+    ],
+    "hemLeft": [
+      1670,
+      1785
+    ],
+    "hemRight": [
+      414,
+      1748
+    ]
+  },
+  "status": "ready",
+  "editSeconds": null
+}
