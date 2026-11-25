@@ -77,11 +77,15 @@ Report: `docs/phase1-report.md`
 - [ ] Remaining 7 garments: anchors, sleeve/hood polygons, erase hangers/mannequins (see `docs/phase2-report.md`)
 - [~] Exit gate: first 3 garments ready ✅ · ≤ 10 minutes per garment still to be timed by a person in the editor
 
-## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
+## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1) 🚧 In progress (started 2026-11-25 3:05 PM)
 
-- [ ] Anchor-to-keypoint mapping, torso mesh warp, half-sleeve warp
-- [ ] Scale/rotation, layer order, garment switching
+- [x] Overlay contract (`app/src/render/types.ts`): Fit, LayerMesh, GarmentRenderer with readCoverage for tests
+- [~] Anchor-to-keypoint mapping, torso mesh warp, half-sleeve warp (WebGL2 renderer)
+- [~] Scale/rotation, layer order, garment switching (←/→, `g` hides)
+- [~] Motion test clips (arms, lean, step) for the fake camera + screenshot mode in the launcher
+- [~] Phase 3 gate test (`?test=overlay`): per garment × pose fps, garment spill off the body, torso coverage
 - [ ] ≥ 20 fps with overlay
+- [ ] Exit gate (Milestone 1): 3 half-sleeve garments live, ≥ 20 fps, aligned while raising arms, leaning and stepping
 
 ## 🎨 Phase 4 — Realism Pass
 
