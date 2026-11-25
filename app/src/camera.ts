@@ -48,7 +48,7 @@ export class Camera {
     clearTimeout(this.retryTimer);
     this.retryTimer = window.setTimeout(() => this.lost("camera did not open in time"), CAMERA.openTimeoutMs);
     try {
-      const facing = new URLSearchParams(location.search).get("camera");
+      const facing = new URLSearchParams(location.search).get("camera") ?? (navigator.maxTouchPoints > 0 ? "front" : null);
       const video: MediaTrackConstraints = {
         width: { ideal: CAMERA.width },
         height: { ideal: CAMERA.height },

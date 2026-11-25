@@ -22,13 +22,17 @@ npm run dev          # app server only, for development: http://localhost:5173 (
 
 Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
-**Try it on the phone itself** (USB cable, phone unlocked, `webcam` stream stopped first because the phone has one camera user at a time):
+**Try it on a phone's own browser and camera** (e.g. an iPhone on the same Wi-Fi):
 
 ```bash
-npm run phone           # front camera; `npm run phone -- back` for the back camera
+npm run lan             # prints https://<PC-IP>:5173 — open that on the phone
 ```
 
-This tunnels the phone's `localhost:5173` to the PC over USB (`adb reverse`) and opens the app in the phone's browser. Opening the PC's network address (`http://192.168.x.x:5173`) doesn't work: the server only listens on this PC, and Chrome blocks the camera on plain-http network addresses.
+- Use **https**, not http. Phone browsers only allow the camera on https pages. The certificate is self-made, so the phone warns once: on iPhone Safari tap *Show Details → visit this website → Visit Website*, then *Allow* the camera.
+- The PC firewall must allow the port once: `sudo ufw allow from 192.168.29.0/24 to any port 5173 proto tcp`.
+- Stop any other `npm run dev` / `npm run mirror` first; they use the same port.
+- Touch devices use the front camera; add `?camera=back` for the back camera, `?debug` for the tracking overlay.
+- An Android phone on USB can use `npm run phone` instead, which needs no certificate.
 
 ## Prepare garments
 
