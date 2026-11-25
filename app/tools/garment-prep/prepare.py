@@ -84,7 +84,8 @@ def make_cutout(src: Path, crop, session) -> Image.Image:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download garment sources and cut out their backgrounds.")
     parser.add_argument("ids", nargs="*", help="garment ids (default: all)")
-    parser.add_argument("--force", action="store_true", help="regenerate existing cutout.png (breaks anchors and polygons)")
+    parser.add_argument("--force", action="store_true", help="regenerate existing cutout.png")
+    parser.add_argument("--discard-edits", action="store_true", help="allow --force on garments that already have anchors or polygons")
     parser.add_argument("--model", choices=MODELS, default=MODELS[0])
     args = parser.parse_args()
 
@@ -109,6 +110,9 @@ def main() -> None:
             print(f"  downloaded {src.name} ({src.stat().st_size / 1e6:.1f} MB, {time.perf_counter() - t:.1f} s)")
 
         cut = folder / "cutout.png"
+        if cut.exists() and args.force and (g["anchors"] or g["layers"] or g["erase"]) and not args.discard_edits:
+            print("  has anchors or polygons in cutout pixels; not regenerated (add --discard-edits to force)")
+            continue
         if cut.exists() and not args.force:
             print("  cutout.png exists, skipped (use --force to regenerate)")
             if g["image"] is not None:

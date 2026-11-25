@@ -126,7 +126,9 @@ export class Model {
   }
 
   movePoint(ref: PolyRef, index: number, p: Point) {
-    this.poly(ref)![index] = round(p);
+    const poly = this.poly(ref);
+    if (!poly || index >= poly.length) return;
+    poly[index] = round(p);
     this.changed(true);
   }
 

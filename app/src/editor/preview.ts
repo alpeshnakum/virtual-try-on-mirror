@@ -59,6 +59,7 @@ function similarity(f0: Point, f1: Point, t0: Point, t1: Point): Matrix {
   const [fx, fy] = sub(f1, f0);
   const [tx, ty] = sub(t1, t0);
   const n = fx * fx + fy * fy;
+  if (n === 0) return [1, 0, 0, 1, t0[0] - f0[0], t0[1] - f0[1]];
   const re = (tx * fx + ty * fy) / n;
   const im = (ty * fx - tx * fy) / n;
   return [re, im, -im, re, t0[0] - re * f0[0] + im * f0[1], t0[1] - im * f0[0] - re * f0[1]];

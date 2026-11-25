@@ -6,7 +6,7 @@ import { Preview } from "./preview";
 import { View } from "./view";
 
 // Editing time only counts while the user was active in the last IDLE_MS.
-const IDLE_MS = 30_000;
+const IDLE_MS = 10_000;
 const GATE_SECONDS = 10 * 60;
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -219,6 +219,8 @@ async function save() {
   const m = missing(out);
   out.status = m.anchors.length || m.layers.length ? "cutout" : "ready";
   saveBtn.disabled = true;
+  const saving = model;
+  saving.dirty = false;
   try {
     const res = await fetch(`/__api/garments/${encodeURIComponent(currentId)}`, {
       method: "POST",
@@ -226,10 +228,10 @@ async function save() {
       body: JSON.stringify(out),
     });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-    Object.assign(g, { status: out.status, layers: out.layers, erase: out.erase });
-    model.dirty = false;
+    g.status = out.status;
     say(`Saved ${g.id} at ${clock()} · status ${out.status}`);
   } catch (error) {
+    saving.dirty = true;
     say(`Save failed: ${error instanceof Error ? error.message : error}`);
   }
   update(true);

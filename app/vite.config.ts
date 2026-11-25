@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -22,6 +22,11 @@ function garmentApi(): Plugin {
         const id = (req.url ?? "").split("?")[0].replace(/^\//, "");
         const dir = join(server.config.publicDir, "garments", id);
         if (!GARMENT_ID.test(id) || !existsSync(dir)) return reply(404, `unknown garment "${id}"`);
+        // Blocks other sites open in the browser from overwriting garments with a no-cors text/plain POST.
+        const origin = req.headers.origin;
+        if (!req.headers["content-type"]?.startsWith("application/json") || (origin && origin !== `http://${req.headers.host}`)) {
+          return reply(403, "forbidden");
+        }
         const chunks: Buffer[] = [];
         let size = 0;
         req.on("data", (chunk: Buffer) => {
@@ -39,7 +44,9 @@ function garmentApi(): Plugin {
           if (typeof body !== "object" || body === null || (body as { id?: unknown }).id !== id) {
             return reply(400, `body.id must be "${id}"`);
           }
-          writeFileSync(join(dir, "garment.json"), `${JSON.stringify(body, null, 2)}\n`);
+          const file = join(dir, "garment.json");
+          writeFileSync(`${file}.tmp`, `${JSON.stringify(body, null, 2)}\n`);
+          renameSync(`${file}.tmp`, file);
           reply(200, "saved");
         });
       });
