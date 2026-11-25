@@ -1,0 +1,26 @@
+{
+  "id": "jersey-stripes",
+  "name": "Striped Football Jersey",
+  "type": "tshirt",
+  "sleeve": "full",
+  "color": "red and navy",
+  "design": "vertical stripes, club text and sponsor",
+  "source": {
+    "page": "https://commons.wikimedia.org/wiki/File:Maglia_as_accettura_07-11.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/8/87/Maglia_as_accettura_07-11.jpg",
+    "author": "Marchi.leo",
+    "license": "Public domain",
+    "attribution": "Photo: Marchi.leo, public domain"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1282,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

@@ -1,0 +1,26 @@
+{
+  "id": "hoodie-yellow",
+  "name": "Yellow Print Hoodie",
+  "type": "hoodie",
+  "sleeve": "full",
+  "color": "yellow",
+  "design": "small text print on chest and sleeve, pocket, drawstrings",
+  "source": {
+    "page": "https://unsplash.com/photos/yellow-toxic-peeps-pullover-hoodie-AT5-DnsNq70",
+    "image": "https://images.unsplash.com/photo-1571821324176-52ff15e96348",
+    "author": "Kelvin Lutan",
+    "license": "Unsplash License",
+    "attribution": "Photo by Kelvin Lutan on Unsplash"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1589,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

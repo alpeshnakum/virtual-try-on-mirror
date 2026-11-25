@@ -1,0 +1,26 @@
+{
+  "id": "hoodie-taupe",
+  "name": "Taupe Hoodie",
+  "type": "hoodie",
+  "sleeve": "full",
+  "color": "taupe",
+  "design": "plain",
+  "source": {
+    "page": "https://www.pexels.com/photo/a-person-holding-a-brown-hoodie-6786666/",
+    "image": "https://images.pexels.com/photos/6786666/pexels-photo-6786666.jpeg",
+    "author": "Artem Podrez",
+    "license": "Pexels License",
+    "attribution": "Photo by Artem Podrez on Pexels"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1584,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

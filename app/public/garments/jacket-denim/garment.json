@@ -1,0 +1,26 @@
+{
+  "id": "jacket-denim",
+  "name": "Indigo Denim Jacket",
+  "type": "jacket",
+  "sleeve": "full",
+  "color": "dark indigo",
+  "design": "denim, corduroy collar, buttoned",
+  "source": {
+    "page": "https://unsplash.com/photos/blue-denim-button-up-jacket-QRN47la37gw",
+    "image": "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7",
+    "author": "Caio Coelho",
+    "license": "Unsplash License",
+    "attribution": "Photo by Caio Coelho on Unsplash"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1791,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

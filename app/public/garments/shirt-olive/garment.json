@@ -1,0 +1,26 @@
+{
+  "id": "shirt-olive",
+  "name": "Olive Military Shirt",
+  "type": "shirt",
+  "sleeve": "half",
+  "color": "olive green",
+  "design": "plain, collar, two chest pockets, epaulettes",
+  "source": {
+    "page": "https://commons.wikimedia.org/wiki/File:Shirt,_short-sleeve_(AM_1979.59-1).jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Shirt%2C_short-sleeve_%28AM_1979.59-1%29.jpg",
+    "author": "Auckland Museum",
+    "license": "CC BY 4.0",
+    "attribution": "Photo: Auckland Museum, CC BY 4.0"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1557,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

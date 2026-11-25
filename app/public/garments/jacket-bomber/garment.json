@@ -1,0 +1,26 @@
+{
+  "id": "jacket-bomber",
+  "name": "Black Leather Bomber",
+  "type": "jacket",
+  "sleeve": "full",
+  "color": "black",
+  "design": "leather, zipped, ribbed cuffs and hem",
+  "source": {
+    "page": "https://nmaahc.si.edu/object/nmaahc_2015.52.1",
+    "image": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-F30B5C4E1DFB2_5001",
+    "author": "Smithsonian NMAAHC",
+    "license": "CC0",
+    "attribution": "Photo: Smithsonian NMAAHC, CC0"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1490,
+    "height": 2048
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}
