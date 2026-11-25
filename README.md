@@ -17,21 +17,16 @@ cd app
 npm install          # also downloads MediaPipe models and wasm into public/
 npm run mirror       # starts the app and opens Chrome full screen (close the window to quit)
 npm run gate         # guided Phase 1 test: stand still, then walk out and back in
-npm run dev          # app server only, for development: http://localhost:5173 (add ?debug for the tracking overlay)
+npm run dev          # app server: http://localhost:5173 on this PC, and http://<PC-IP>:5173 for phones on the Wi-Fi
 ```
 
 Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
-**Try it on a phone's own browser and camera** (e.g. an iPhone on the same Wi-Fi):
-
-```bash
-npm run lan             # prints https://<PC-IP>:5173 — open that on the phone
-```
-
-- Use **https**, not http. Phone browsers only allow the camera on https pages. The certificate is self-made, so the phone warns once: on iPhone Safari tap *Show Details → visit this website → Visit Website*, then *Allow* the camera.
-- The PC firewall must allow the port once: `sudo ufw allow from 192.168.29.0/24 to any port 5173 proto tcp`.
-- Stop any other `npm run dev` / `npm run mirror` first; they use the same port.
-- Touch devices use the front camera; add `?camera=back` for the back camera, `?debug` for the tracking overlay.
+**On a phone on the same Wi-Fi (e.g. iPhone):** run `npm run dev` and open the "Phone on the Wi-Fi" address it prints, e.g. `http://192.168.29.26:5173/?debug`.
+- The phone is switched to `https://…:5174` automatically, because phone browsers only allow the camera on https pages.
+- The certificate is self-made, so the phone warns once. On iPhone Safari tap *Show Details → visit this website → Visit Website*, then *Allow* the camera.
+- Phones use the front camera; add `?camera=back` for the back camera.
+- The editor's Save only works from this PC.
 - An Android phone on USB can use `npm run phone` instead, which needs no certificate.
 
 ## Prepare garments

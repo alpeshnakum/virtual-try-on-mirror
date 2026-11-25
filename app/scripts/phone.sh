@@ -11,7 +11,7 @@ fi
 
 adb reverse tcp:5173 tcp:5173
 if ! curl -s -o /dev/null http://localhost:5173/; then
-  npx vite --port 5173 --strictPort &
+  node tools/dev-server.mjs &
   trap 'kill $!' EXIT
   until curl -s -o /dev/null http://localhost:5173/; do sleep 0.5; done
 fi
