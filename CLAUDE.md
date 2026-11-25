@@ -69,6 +69,9 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - No comments unless the *why* is non-obvious. No docstrings.
 - Minimal diffs; only change what the task needs. No dead code, no backwards-compat shims, no premature abstractions.
 - Keep the render loop allocation-free where possible (reuse buffers/typed arrays), since performance is a hard requirement.
+- Garment anchors and polygons are in `cutout.png` pixels, so never regenerate a cutout that already has anchors (the pipeline refuses without `--force`). Left/right is always the wearer's: image right on a front-view photo.
+- Background removal uses rembg `birefnet-general` (MIT) in a Python 3.12 uv venv (system Python 3.14 has no onnxruntime wheels). Keep onnxruntime's memory arena disabled: with it on, peak RAM hit 10.3 GB of 14 GB and the PC swapped. Never use BRIA RMBG models (non-commercial).
+- Some source photos carry EXIF rotation or an Adobe RGB profile; the pipeline normalises both, so don't bypass it with hand-made cutouts.
 - Large binary assets (models, wasm, garment source images) are **not committed**. They are downloaded by setup scripts into git-ignored folders.
 - Test captures that may contain people (`results/*.png|jpg`) are never committed.
 
@@ -113,6 +116,9 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 | Phase 0 benchmark spike | `spike/benchmark/` |
 | Mirror app | `app/` (`src/` code, `tools/launch.mjs` Chrome launcher, `results/` test output) |
 | Garment image candidates | `docs/garment-candidates.md` |
+| Garment format | `app/src/garment.ts`; data in `app/public/garments/<id>/garment.json` (+ git-ignored `source.*`, `cutout.png`) |
+| Garment Editor | `app/editor.html`, `app/src/editor/`; layer split in `app/src/garment-layers.ts` |
+| Garment photo pipeline | `app/scripts/prepare-garments.sh`, `app/tools/garment-prep/` (Python venv + rembg, git-ignored) |
 
 ---
 
@@ -130,6 +136,10 @@ npm run mirror                              # Chrome full screen on the app (sta
 npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
 node tools/launch.mjs stats 15              # print live fps/state stats for 15 s
 FAKE_VIDEO=pattern node tools/launch.mjs stats 15   # without the phone (Chrome test pattern, or a .y4m/.mjpeg file)
+
+# garments
+npm run garments [-- --force <id>]          # download photos + rembg cutouts (never overwrites a cutout without --force)
+# editor: npm run dev → http://localhost:5173/editor.html (?id=<id>); saves garment.json via a dev-only endpoint
 
 # phase 0 benchmark
 cd spike/benchmark && npm install && npm run dev

@@ -22,6 +22,16 @@ npm run dev          # app server only, for development: http://localhost:5173 (
 
 Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
+## Prepare garments
+
+```bash
+cd app
+npm run garments     # downloads the catalog photos and removes their backgrounds (first run sets up Python + rembg)
+npm run dev          # then open http://localhost:5173/editor.html
+```
+
+In the editor: `1` anchors · `2` sleeve/hood outlines · `3` erase leftovers (hangers, hands) · wheel zoom · Space+drag pan · `Ctrl+Z` undo · `Ctrl+S` save. Each garment's `garment.json` is committed; photos and cutouts stay local.
+
 ## How it works
 
 1. An Android phone streams its camera to the PC with [scrcpy](https://github.com/Genymobile/scrcpy) into a virtual webcam (`v4l2loopback`).

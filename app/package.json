@@ -8,7 +8,8 @@
     "build": "tsc -p . && vite build",
     "typecheck": "tsc -p .",
     "mirror": "node tools/launch.mjs mirror",
-    "gate": "node tools/launch.mjs gate"
+    "gate": "node tools/launch.mjs gate",
+    "garments": "bash scripts/prepare-garments.sh"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

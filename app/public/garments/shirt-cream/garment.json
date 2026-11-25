@@ -1,0 +1,31 @@
+{
+  "id": "shirt-cream",
+  "name": "Cream Formal Shirt",
+  "type": "shirt",
+  "sleeve": "full",
+  "color": "cream white",
+  "design": "plain, collar, two chest pockets",
+  "source": {
+    "page": "https://commons.wikimedia.org/wiki/File:Shirt_(AM_1984.142-1).jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Shirt_%28AM_1984.142-1%29.jpg",
+    "author": "Auckland Museum",
+    "license": "CC BY 4.0",
+    "attribution": "Photo: Auckland Museum, CC BY 4.0"
+  },
+  "crop": [
+    0,
+    0,
+    4010,
+    3012
+  ],
+  "image": {
+    "file": "cutout.png",
+    "width": 2048,
+    "height": 1812
+  },
+  "erase": [],
+  "layers": {},
+  "anchors": {},
+  "status": "cutout",
+  "editSeconds": null
+}

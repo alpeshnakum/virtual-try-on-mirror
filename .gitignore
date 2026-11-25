@@ -8,6 +8,12 @@ dist/
 **/public/models/
 **/public/wasm/
 
+# garment images are downloaded and cut out by scripts/prepare-garments.sh
+app/public/garments/**/source.*
+app/public/garments/**/cutout.png
+app/tools/garment-prep/.venv/
+app/tools/garment-prep/models/
+
 # test captures may contain people; keep only numeric results
 **/results/*.png
 **/results/*.jpg
@@ -23,3 +29,4 @@ dist/
 
 # local tool state
 .claude/settings.local.json
+__pycache__/

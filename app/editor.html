@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garment Editor</title>
+    <style>
+      :root { --bg: #14161a; --panel: #1b1e23; --line: #2d3139; --text: #e5e7eb; --dim: #9ca3af; --accent: #facc15; --ok: #4ade80; --bad: #f87171; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+      #app { display: grid; grid-template-columns: 330px 1fr 560px; height: 100vh; }
+      aside { background: var(--panel); padding: 14px 16px; overflow-y: auto; }
+      #left { border-right: 1px solid var(--line); }
+      #right { border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); margin: 6px 0 8px; }
+      h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); margin: 14px 0 4px; }
+      button { font: inherit; color: var(--text); background: #2a2e36; border: 1px solid #3b404a; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+      button:hover:not(:disabled) { background: #343944; }
+      button.active { background: #3f3a1a; border-color: var(--accent); color: var(--accent); }
+      button:disabled { opacity: 0.45; cursor: default; }
+      a { color: #93c5fd; word-break: break-all; }
+      ul, ol { list-style: none; margin: 0; padding: 0; }
+      i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; flex: none; }
+
+      #garments li { padding: 6px 10px; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; }
+      #garments li:hover { background: #262a31; }
+      #garments li.active { background: #33302a; outline: 1px solid var(--accent); }
+      #garments li.empty { color: var(--dim); cursor: default; }
+      #garments small { color: var(--dim); }
+      #info dl { display: grid; grid-template-columns: 70px 1fr; gap: 3px 10px; margin: 0; font-size: 14px; }
+      #info dt { color: var(--dim); }
+      #info dd { margin: 0; overflow-wrap: anywhere; }
+      .missing { color: var(--bad); margin: 0; }
+      .ok { color: var(--ok); margin: 0; }
+      .warn { color: var(--accent); }
+      #keys { margin-top: 16px; color: var(--dim); font-size: 13px; line-height: 1.7; }
+      kbd { background: #2a2e36; border: 1px solid #3b404a; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; color: var(--text); }
+
+      main { display: flex; flex-direction: column; min-width: 0; }
+      #toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+      #toolbar .spacer { flex: 1; }
+      #timer { font: 600 16px ui-monospace, monospace; color: var(--ok); padding: 0 10px; }
+      #timer.over { color: var(--bad); }
+      #save { background: #1f3a2a; border-color: #2f6b45; font-weight: 600; min-width: 90px; }
+      #hint { padding: 8px 14px; font-size: 16px; background: #191c20; border-bottom: 1px solid var(--line); min-height: 42px; }
+      #hint b { color: var(--accent); }
+      #stage { position: relative; flex: 1; overflow: hidden; }
+      #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #statusbar { display: flex; justify-content: space-between; gap: 16px; padding: 6px 14px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; min-height: 32px; }
+      #message { color: var(--text); }
+
+      #tool { flex: 1; overflow-y: auto; min-height: 0; }
+      .anchors li { display: flex; align-items: center; padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+      .anchors li:hover { background: #262a31; }
+      .anchors li span { flex: 1; }
+      .anchors li small { color: var(--dim); width: 52px; font-family: ui-monospace, monospace; }
+      .anchors li em { font-style: normal; font-size: 12px; color: var(--bad); width: 56px; text-align: right; }
+      .anchors li.done em { color: var(--ok); }
+      .anchors li.next { background: #33302a; outline: 1px solid var(--accent); }
+      .anchors li.pending { background: #1e3a4a; outline: 1px solid #38bdf8; }
+      .layers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .layers button { display: flex; align-items: center; text-align: left; }
+      .layers small { margin-left: auto; color: var(--dim); }
+      .erase li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+      .tip { color: var(--dim); font-size: 14px; margin: 8px 0; }
+      #preview-box { border-top: 1px solid var(--line); padding-top: 8px; }
+      #preview { display: block; border-radius: 6px; }
+      #arm-row { display: flex; align-items: center; gap: 10px; padding: 8px 0 0; color: var(--dim); }
+      #arm { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="left">
+        <h2>Garments</h2>
+        <ul id="garments"></ul>
+        <h2 style="margin-top: 16px">Details</h2>
+        <div id="info"></div>
+        <div id="keys">
+          <kbd>1</kbd> anchors · <kbd>2</kbd> layers · <kbd>3</kbd> erase<br />
+          Wheel zoom · <kbd>Space</kbd>+drag, middle or right drag pan · <kbd>F</kbd> fit<br />
+          <kbd>Enter</kbd> or double-click closes a polygon<br />
+          <kbd>Backspace</kbd> deletes a point · <kbd>Esc</kbd> cancel<br />
+          <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>S</kbd> save
+        </div>
+      </aside>
+      <main>
+        <div id="toolbar">
+          <button data-mode="anchor">1 · Anchors</button>
+          <button data-mode="layer">2 · Layers</button>
+          <button data-mode="erase">3 · Erase</button>
+          <span class="spacer"></span>
+          <button id="fit">Fit</button>
+          <button id="undo">Undo</button>
+          <span id="timer"></span>
+          <button id="save">Save</button>
+        </div>
+        <div id="hint"></div>
+        <div id="stage"><canvas id="canvas"></canvas></div>
+        <div id="statusbar"><span id="message"></span><span id="coords"></span></div>
+      </main>
+      <aside id="right">
+        <div id="tool"></div>
+        <div id="preview-box">
+          <h2>Preview</h2>
+          <canvas id="preview"></canvas>
+          <label id="arm-row">Arms <input id="arm" type="range" min="0" max="135" value="20" /> <span id="armValue"></span></label>
+        </div>
+      </aside>
+    </div>
+    <script type="module" src="/src/editor/main.ts"></script>
+  </body>
+</html>
