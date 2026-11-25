@@ -1,6 +1,6 @@
 # Garment image candidates
 
-**Date:** 2026-11-24 · **Status:** shortlist for owner approval (pick 8–10). Nothing downloaded into the repo yet.
+**Date:** 2026-11-24 · **Status:** approved 2026-11-25. The user chose the **10 starred** images as the launch catalog. First three for Phase 3 (half sleeve): #1 white tee, #4 black print tee, #11 madras check shirt (CC BY-SA, local use only until replaced). Images are downloaded by `app/scripts/prepare-garments.sh`, never committed.
 
 ## How these were chosen
 
