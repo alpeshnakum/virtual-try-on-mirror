@@ -58,7 +58,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - **A stale `/dev/video0` reader blocks scrcpy.** Any leftover ffmpeg/Chrome reader makes a new scrcpy session hang at "Using camera '0'". Before starting the stream, check `fuser -v /dev/video0` and stop stale readers. Scripts that read the device must kill their reader on exit.
 - **The phone's Camera app steals the camera.** Opening OPPO Camera evicts scrcpy ("Camera disconnected" → crash). Keep it closed while the mirror runs.
 - **The phone must be unlocked when the camera starts.** After that the stream keeps running with the screen off.
-- **Never store the phone PIN** in any file, script, commit or memory. Ask the user when an unlock is needed.
+- **Never store the phone PIN or the sudo password** in any file, script, commit or memory. Ask the user when one is needed.
 - **Testing on a phone's own browser and camera:**
   - **Same Wi-Fi (any phone, incl. iPhone):** `npm run dev` (`tools/dev-server.mjs`) serves plain http on 5173 to this PC and redirects every other device to https on 5174, using a self-signed certificate (`scripts/dev-cert.sh` → git-ignored `app/.cert/`, regenerated when the PC's IP changes). Phone browsers only allow the camera on https or localhost, so the phone must accept the certificate warning once. A single port can't serve both protocols here: Node's TLS reads the raw socket handle, so sniffing the first byte and re-emitting hangs the handshake. The firewall (ufw) is inactive; rules allowing 192.168.29.0/24 to 5173 and 5174 exist in case it is turned on.
   - **USB (Android):** `npm run phone` uses `adb reverse tcp:5173 tcp:5173` so the phone opens `http://localhost:5173`.
