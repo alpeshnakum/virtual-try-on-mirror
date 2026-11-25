@@ -1,0 +1,247 @@
+{
+  "id": "tee-black-print",
+  "name": "Black 705 Print Tee",
+  "type": "tshirt",
+  "sleeve": "half",
+  "color": "black",
+  "design": "large round \"705 / Los Angeles\" print",
+  "source": {
+    "page": "https://unsplash.com/photos/black-and-white-crew-neck-t-shirt-u6n1HrW0sdQ",
+    "image": "https://images.unsplash.com/photo-1618354691438-25bc04584c23",
+    "author": "Ryan Hoffman",
+    "license": "Unsplash License",
+    "attribution": "Photo by Ryan Hoffman on Unsplash"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 1285,
+    "height": 2048
+  },
+  "erase": [
+    [
+      [
+        395,
+        0
+      ],
+      [
+        880,
+        0
+      ],
+      [
+        880,
+        348
+      ],
+      [
+        860,
+        341
+      ],
+      [
+        840,
+        348
+      ],
+      [
+        820,
+        355
+      ],
+      [
+        800,
+        356
+      ],
+      [
+        780,
+        363
+      ],
+      [
+        760,
+        367
+      ],
+      [
+        740,
+        370
+      ],
+      [
+        720,
+        372
+      ],
+      [
+        700,
+        373
+      ],
+      [
+        680,
+        375
+      ],
+      [
+        660,
+        375
+      ],
+      [
+        640,
+        376
+      ],
+      [
+        620,
+        376
+      ],
+      [
+        600,
+        376
+      ],
+      [
+        580,
+        375
+      ],
+      [
+        560,
+        373
+      ],
+      [
+        540,
+        371
+      ],
+      [
+        520,
+        368
+      ],
+      [
+        500,
+        365
+      ],
+      [
+        480,
+        360
+      ],
+      [
+        460,
+        354
+      ],
+      [
+        440,
+        348
+      ],
+      [
+        420,
+        341
+      ],
+      [
+        400,
+        333
+      ],
+      [
+        395,
+        331
+      ]
+    ]
+  ],
+  "layers": {
+    "sleeveLeft": [
+      [
+        1152,
+        488
+      ],
+      [
+        1285,
+        470
+      ],
+      [
+        1285,
+        1084
+      ],
+      [
+        1112,
+        1084
+      ],
+      [
+        1101,
+        990
+      ],
+      [
+        1104,
+        720
+      ],
+      [
+        1112,
+        568
+      ]
+    ],
+    "sleeveRight": [
+      [
+        100,
+        470
+      ],
+      [
+        158,
+        562
+      ],
+      [
+        172,
+        760
+      ],
+      [
+        150,
+        920
+      ],
+      [
+        127,
+        1044
+      ],
+      [
+        0,
+        1044
+      ],
+      [
+        0,
+        440
+      ]
+    ]
+  },
+  "anchors": {
+    "neckCenter": [
+      632,
+      376
+    ],
+    "neckLeft": [
+      855,
+      342
+    ],
+    "neckRight": [
+      405,
+      334
+    ],
+    "shoulderLeft": [
+      1152,
+      490
+    ],
+    "shoulderRight": [
+      100,
+      472
+    ],
+    "armpitLeft": [
+      1113,
+      1083
+    ],
+    "armpitRight": [
+      127,
+      1042
+    ],
+    "sleeveEndLeft": [
+      1182,
+      1008
+    ],
+    "sleeveEndRight": [
+      70,
+      996
+    ],
+    "hemLeft": [
+      1068,
+      2015
+    ],
+    "hemRight": [
+      166,
+      2016
+    ]
+  },
+  "status": "ready",
+  "editSeconds": null
+}
