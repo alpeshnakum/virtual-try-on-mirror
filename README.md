@@ -47,6 +47,18 @@ An optional, **paid** mode. Instead of the 2D overlay, the camera video is strea
 - **Garments:** the selected garment's cutout is sent as a reference photo on white, with a short description built from its `garment.json` (`color`, `design`, type, sleeve). `←`/`→` switch garments without reconnecting.
 - **Problems** (no key, key rejected, out of credits, network) are shown in the badge, and the mirror falls back to the 2D overlay.
 
+## 3D try-on test (three.js)
+
+Real 3D garment models (`.glb`) placed on the person and moved with their shoulders, arms, turning and leaning. Free and offline; looks like a good AR filter, not photo-real.
+
+```bash
+cd app
+npm run models3d     # once: prepares ../Coat leather.glb and ../hoodie.glb into public/models3d/ (git-ignored)
+npm run mirror       # then press 3 for 3D mode (or open http://localhost:5173/?mode=3d); ←/→ switches coat / hoodie
+```
+
+The source `.glb` files are not in git; keep them in the repo root (or pass their paths to `npm run models3d`). The hoodie is CC BY 4.0 (yogaminggames, Sketchfab). The coat is Tripo AI output, so the owner must confirm its license.
+
 ## Prepare garments
 
 ```bash
