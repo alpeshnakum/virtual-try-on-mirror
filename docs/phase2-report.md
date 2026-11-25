@@ -1,6 +1,12 @@
 # Phase 2 Report — Garment Sourcing & Asset Pipeline
 
-Status: **in progress** (started 2026-11-25, while the Phase 1 gate waits for a session with the user in front of the camera).
+Status: **in progress** (started 2026-11-25, while the Phase 1 gate waits for a session with the user in front of the camera). Pipeline, editor and the first 3 garments are done; the ≤ 10-minute prep time still has to be timed by a person, and 7 garments still need anchors.
+
+## Exit gate
+| Check | Result |
+|---|---|
+| First 3 garments ready | ✅ tee-white, tee-black-print, shirt-madras (status "ready", all anchors and sleeve polygons) |
+| A garment prepared in ≤ 10 minutes | ⏳ to time by hand in the editor (its timer counts active time). The first 3 were prepared by agents editing `garment.json` directly from the alpha channel, 4–7 minutes each, then checked visually in the editor; that is not a fair human timing |
 
 ## Catalog
 The user approved the 10 starred images in `docs/garment-candidates.md` on 2026-11-25:
@@ -86,3 +92,25 @@ First three for Phase 3: tee-white, tee-black-print, shirt-madras.
 | hoodie-yellow | 1589×2048 | dress-form neck inside the hood opening |
 | jacket-denim | 1791×2048 | clamp and rod across the top, wooden hanger in the collar (a crop may be easier) |
 | jacket-bomber | 1490×2048 | stand pole stub below the hem |
+
+## First three garments (2026-11-25)
+| id | Anchors | Layers | Erase | Notes |
+|---|---|---|---|---|
+| tee-white | 11 | both sleeves (8 points each) | none | Clean flat lay. neckCenter on the front band's top edge; the wearer's-right seam is faint, ±5–10 px |
+| tee-black-print | 11 | both sleeves | hanger hook, wooden hanger, white seen through the neck | **Back view**: the "705" print is on the back, so on the mirror it shows on the wearer's front, and the neckline is the high back collar. Sleeves hang down as narrow flaps, so at 90° arms they show as thin bands. Fine for testing; replace with a front-view photo later |
+| shirt-madras | 11 | both sleeves + collar | none | Flat lay, slightly skewed. Shoulder points at the yoke/armhole seam junction; the "Sir Oliver" label inside the collar is kept (fabric) |
+
+Checked in the editor at arm angles 10° and 90°. Sleeves swing along the seam with no slivers left on the torso. The torso sides bulge a little near the armpits at 90°; this comes from the preview mesh, not the data, and the Phase 3 renderer will replace it.
+
+## Code review (2026-11-25)
+A second agent reviewed the editor, the save endpoint and the pipeline: 9 medium risks, no critical bugs. Fixed:
+- the save endpoint needs a same-origin `application/json` request (blocks other sites from overwriting garments) and writes through a temp file
+- saving no longer drops edits made during the request
+- dragging a point after undo can't corrupt a polygon
+- the preview survives coincident shoulder anchors
+- the edit timer stops counting 10 s after the last input (was 30 s)
+- `--force` refuses garments that already have anchors unless `--discard-edits` is given
+
+Not fixed (documented):
+- the editor and the pipeline can overwrite each other's `garment.json` if both run on the same garment at once
+- switching garments while one is still loading can drop edits made during the load

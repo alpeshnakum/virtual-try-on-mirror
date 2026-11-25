@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-25 1:20 PM (Phase 2: photo pipeline, Garment Editor and the first 3 garments ready; ≤ 10-minute prep still to time by hand. Phase 1 gate still waiting on a real-camera session). Previously 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -67,11 +67,13 @@ Report: `docs/phase1-report.md`
 ## 👕 Phase 2 — Garment Sourcing & Asset Pipeline 🚧 In progress (started 2026-11-25, alongside the pending Phase 1 gate)
 
 - [x] `garment.json` format + layer templates per type (`app/src/garment.ts`): metadata, license, crop, erase/layer polygons, anchors in cutout pixels, wearer's left/right; required anchors/layers per type; images git-ignored
-- [~] Background removal (rembg) + download script (`npm run garments`)
-- [~] Garment Editor (split layers, place anchors, erase, preview on a test skeleton, save, edit timer)
+- [x] Background removal + download script (`npm run garments`): rembg `birefnet-general` (MIT) picked after comparing 4 models on all 10 photos; ~21 s per image on CPU; all 10 cut out (2026-11-25)
+- [x] Garment Editor (`/editor.html`): anchors, layer and erase polygons, stick-figure preview with arm slider, undo, save, edit timer
+- [x] Code review of editor + pipeline: 9 risks, fixed: same-origin JSON-only atomic save, edits kept during save, stale point moves ignored, coincident-shoulder preview, timer idles after 10 s, `--force` refuses garments with anchors unless `--discard-edits`
 - [x] 24 candidate images shortlisted with licenses (`docs/garment-candidates.md`); **user approved the 10 starred on 2026-11-25**. Gaps: striped full-sleeve tee, flat dark polo, check shirt without share-alike, hoodie with sleeves spread
-- [ ] First 3 half-sleeve garments prepared: tee-white, tee-black-print, shirt-madras
-- [ ] Exit gate: a garment prepared in ≤ 10 minutes; first 3 garments ready
+- [x] First 3 half-sleeve garments prepared (status "ready"): tee-white, tee-black-print (photo is a **back view**; hanger erased), shirt-madras (with collar layer)
+- [ ] Remaining 7 garments: anchors, sleeve/hood polygons, erase hangers/mannequins (see `docs/phase2-report.md`)
+- [~] Exit gate: first 3 garments ready ✅ · ≤ 10 minutes per garment still to be timed by a person in the editor
 
 ## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
 
