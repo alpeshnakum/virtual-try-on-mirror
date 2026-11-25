@@ -65,6 +65,11 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
   - Touch devices default to the front camera (`?camera=front|back` overrides). The editor's save endpoint only accepts requests from this PC (loopback), even on the LAN server.
   - The Android phone's browser and scrcpy can't share its camera; stop the `webcam` stream first.
 - **Never `pkill -f <pattern>` where the pattern appears in your own command line** (e.g. `pkill -f 'vite --port 5199'`): it kills the shell running it (exit 144). Kill by pid from `ss -ltnp` instead.
+- **Realistic mode (Decart):**
+  - `GET /__api/decart-token` (Vite plugin in `app/vite.config.ts`) reads `DECART_API_KEY` from `app/.env` on every request. It mints 60 s client tokens limited to `lucy-vton-3.6`, the page's origin and a 615 s session.
+  - Decart's video connection (LiveKit) **stops the camera track it is given on disconnect**, so always pass a clone of the camera track, and keep the SDK's own retries off (they would reuse the stopped track).
+  - The SDK chunk loads only when Realistic mode connects, so the overlay mode makes no network calls.
+  - Test real sessions sparingly ($0.02/s).
 - The user's own `webcam` shell script (outside this repo) can also start the stream; it asks for connection, camera and display mode interactively.
 
 ---

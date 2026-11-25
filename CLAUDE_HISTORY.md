@@ -170,6 +170,19 @@ Chronological log of every working session: what was asked, what was done, decis
   - Updated the plan (decision 10) and CLAUDE.md (one approved paid API, internet and cloud streaming only in Realistic mode, key only in `app/.env`).
   - Started a helper on the integration: token endpoint, SDK client, cost control, privacy badge.
 - Also found: `--start-fullscreen` doesn't take effect on this desktop (Chrome opens ~900×950), so `npm run mirror` isn't truly full screen; `f` in the page still works.
+- **Realistic mode built** (helper). Key parts:
+  - token endpoint
+  - SDK client with a cloned camera track (LiveKit stops the track it is given)
+  - garment image on white plus a prompt
+  - live garment switching
+  - cost control (stream only while someone is in frame, 15 s pause, 10-minute cap)
+  - privacy and cost badge
+  - fallback to the overlay
+- Tested without spending money: no key, a bogus key, an invalid token against the real SDK, and a mocked full session. No real session yet: the owner still has to create a Decart account and put `DECART_API_KEY` in `app/.env`.
+- User asked whether three.js with predefined 3D garment models would work. Answered:
+  - Yes, a "3D AR filter" look: free, offline, handles turning and elbows.
+  - But every garment needs a rigged 3D model (hours of Blender work each, or generic free models), and it is still not photo-real.
+  - Recommended Decart as the main path; offered a one-garment three.js test if wanted.
 
 **Lessons**
 - Show the user a realistic picture of the end result early. The 2D-overlay ceiling was explained on day 1 as "Option A", but it only landed when they saw it running next to a generative competitor.

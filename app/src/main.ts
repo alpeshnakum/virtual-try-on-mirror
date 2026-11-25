@@ -7,6 +7,7 @@ import { loadGarment } from "./garment-layers";
 import { GateTest } from "./gate-test";
 import { OneEuroFilter } from "./one-euro";
 import { OverlayTest } from "./overlay-test";
+import { Realistic } from "./realistic/realistic";
 import { Fitter } from "./render/fit";
 import { WebGLRenderer } from "./render/webgl-renderer";
 import { LANDMARKS, Tracker } from "./tracker";
@@ -37,6 +38,11 @@ const overlayTest = params.get("test") === "overlay" ? new OverlayTest(testEl) :
 const test = params.has("test") && !overlayTest ? new GateTest(testEl) : null;
 const renderer = new WebGLRenderer(document.getElementById("garment") as HTMLCanvasElement);
 const fitter = new Fitter();
+const realistic = new Realistic(
+  document.getElementById("realistic") as HTMLVideoElement,
+  document.getElementById("realistic-badge")!,
+  () => camera.mediaStream,
+);
 
 let handle = 0;
 let frame = 0;
@@ -62,6 +68,7 @@ const camera = new Camera(
   video,
   (status: CameraStatus) => {
     if (status !== "live") setGuide(status === "lost" ? "Camera disconnected · reconnecting…" : "Connecting to the camera…");
+    if (status === "lost") realistic.cameraLost();
   },
   () => {
     if (handle) video.cancelVideoFrameCallback(handle);
@@ -114,9 +121,10 @@ function onFrame(now: number) {
     filter.reset();
   }
   body.update(tracker.found ? smooth : null, tracker.visibility, W, H, timestamp);
+  realistic.update(body.state, shownId);
 
   ctx.drawImage(video, 0, 0, W, H);
-  const fit = fitter.update(smooth, body.state, now, garmentOn);
+  const fit = fitter.update(smooth, body.state, now, garmentOn && !realistic.showing);
   renderer.draw(fit);
   debug.draw(overlayCtx, tracker, raw, smooth);
   setGuide(guidance(body.state, body.centerX));
@@ -130,7 +138,7 @@ function onFrame(now: number) {
     coveragePct: Math.round(tracker.coverage * 1000) / 10,
     camera: camera.status,
     video: `${video.videoWidth}x${video.videoHeight}`,
-    garment: garmentOn ? (shownId ?? "loading") : "off",
+    garment: realistic.showing ? "realistic" : garmentOn ? (shownId ?? "loading") : "off",
   });
 }
 
@@ -187,6 +195,7 @@ async function loadCatalog() {
 window.addEventListener("keydown", (e) => {
   if (e.key === "f") void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
   if (e.key === "g") garmentOn = !garmentOn;
+  if (e.key === "r" && !e.repeat) realistic.toggle();
   if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && garmentIds.length > 1) {
     const step = e.key === "ArrowRight" ? 1 : -1;
     garmentIndex = (garmentIndex + step + garmentIds.length) % garmentIds.length;
@@ -197,3 +206,4 @@ window.addEventListener("keydown", (e) => {
 void tracker.init().catch((error) => setGuide((trackerError = `Tracking failed to load: ${error}`)));
 void camera.open();
 void loadCatalog().catch((error) => showName(`Garments failed to load: ${error}`));
+if (params.has("realistic")) realistic.toggle();
