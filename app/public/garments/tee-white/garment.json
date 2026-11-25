@@ -1,0 +1,140 @@
+{
+  "id": "tee-white",
+  "name": "White Tee",
+  "type": "tshirt",
+  "sleeve": "half",
+  "color": "white",
+  "design": "plain",
+  "source": {
+    "page": "https://www.pexels.com/photo/a-blank-white-shirt-12025472/",
+    "image": "https://images.pexels.com/photos/12025472/pexels-photo-12025472.jpeg",
+    "author": "Mr. Mockup",
+    "license": "Pexels License",
+    "attribution": "Photo by Mr. Mockup on Pexels"
+  },
+  "crop": null,
+  "image": {
+    "file": "cutout.png",
+    "width": 2048,
+    "height": 1800
+  },
+  "erase": [],
+  "layers": {
+    "sleeveLeft": [
+      [
+        1630,
+        180
+      ],
+      [
+        1579,
+        275
+      ],
+      [
+        1542,
+        400
+      ],
+      [
+        1537,
+        540
+      ],
+      [
+        1588,
+        700
+      ],
+      [
+        1608,
+        786
+      ],
+      [
+        2047,
+        1000
+      ],
+      [
+        2047,
+        0
+      ]
+    ],
+    "sleeveRight": [
+      [
+        450,
+        194
+      ],
+      [
+        490,
+        300
+      ],
+      [
+        519,
+        460
+      ],
+      [
+        517,
+        610
+      ],
+      [
+        490,
+        740
+      ],
+      [
+        445,
+        793
+      ],
+      [
+        0,
+        1000
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "anchors": {
+    "neckCenter": [
+      1021,
+      198
+    ],
+    "neckLeft": [
+      1231,
+      24
+    ],
+    "neckRight": [
+      810,
+      28
+    ],
+    "shoulderLeft": [
+      1630,
+      180
+    ],
+    "shoulderRight": [
+      450,
+      194
+    ],
+    "armpitLeft": [
+      1608,
+      786
+    ],
+    "armpitRight": [
+      445,
+      793
+    ],
+    "sleeveEndLeft": [
+      1914,
+      676
+    ],
+    "sleeveEndRight": [
+      140,
+      660
+    ],
+    "hemLeft": [
+      1614,
+      1758
+    ],
+    "hemRight": [
+      446,
+      1758
+    ]
+  },
+  "status": "ready",
+  "editSeconds": null
+}
