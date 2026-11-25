@@ -64,13 +64,14 @@ Report: `docs/phase1-report.md`
 - [x] Fake-camera check with test clips of a person: still clip tracked at 25–29 fps, smoothed jitter 0.1 px/frame (raw 0.4); walk clip recovery 317 / 250 / 283 ms
 - [ ] Exit gate with the user: stand still 10 s (≤ 1.5 px/frame avg, ≤ 4 px p95) · walk out/in 3× (recovery < 500 ms) · camera reconnect after restarting the stream
 
-## 👕 Phase 2 — Garment Sourcing & Asset Pipeline
+## 👕 Phase 2 — Garment Sourcing & Asset Pipeline 🚧 In progress (started 2026-11-25, alongside the pending Phase 1 gate)
 
-- [ ] `garment.json` format + layer templates per type
-- [ ] Background removal (rembg)
-- [ ] Garment Editor (split layers, place anchors, preview)
-- [~] 24 candidate images shortlisted with licenses (`docs/garment-candidates.md`, 10 starred, done early on 2026-11-24 in parallel with Phase 1); waiting for the user to pick 8–10. Gaps: striped full-sleeve tee, flat dark polo, check shirt without share-alike, hoodie with sleeves spread
-- [ ] First 3 half-sleeve garments prepared
+- [x] `garment.json` format + layer templates per type (`app/src/garment.ts`): metadata, license, crop, erase/layer polygons, anchors in cutout pixels, wearer's left/right; required anchors/layers per type; images git-ignored
+- [~] Background removal (rembg) + download script (`npm run garments`)
+- [~] Garment Editor (split layers, place anchors, erase, preview on a test skeleton, save, edit timer)
+- [x] 24 candidate images shortlisted with licenses (`docs/garment-candidates.md`); **user approved the 10 starred on 2026-11-25**. Gaps: striped full-sleeve tee, flat dark polo, check shirt without share-alike, hoodie with sleeves spread
+- [ ] First 3 half-sleeve garments prepared: tee-white, tee-black-print, shirt-madras
+- [ ] Exit gate: a garment prepared in ≤ 10 minutes; first 3 garments ready
 
 ## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
 
