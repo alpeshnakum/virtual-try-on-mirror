@@ -145,7 +145,7 @@ scrcpy -s <usb-serial> --video-source=camera --camera-id=0 --camera-size=1920x10
 
 # mirror app
 cd app && npm install && npm run dev        # http://localhost:5173 (?debug, ?test); phones on Wi-Fi: http://<PC-IP>:5173 → https :5174
-npm run mirror                              # Chrome full screen on the app (starts the server itself if needed)
+npm run mirror                              # Chrome full screen on the app (starts the full dev server if needed, so phones on Wi-Fi work too)
 npm run gate                                # guided Phase 1 gate test → results/phase1-gate.json
 npm run phone [-- back]                     # Android over USB via adb reverse (stop the webcam stream first)
 node tools/launch.mjs stats 15              # print live fps/state stats for 15 s

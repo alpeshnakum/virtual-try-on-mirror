@@ -183,6 +183,7 @@ Chronological log of every working session: what was asked, what was done, decis
   - Yes, a "3D AR filter" look: free, offline, handles turning and elbows.
   - But every garment needs a rigged 3D model (hours of Blender work each, or generic free models), and it is still not photo-real.
   - Recommended Decart as the main path; offered a one-garment three.js test if wanted.
+- User opened `http://192.168.29.26:5173/?mode=3d` on the iPhone and got nothing. Cause: `npm run mirror` (launch.mjs) started its own plain Vite server bound to localhost only, unlike `npm run dev`. Fixed: the launcher now spawns `tools/dev-server.mjs` (Wi-Fi + https redirect) when nothing is listening and stops it on exit. Verified on a spare port: LAN redirect, https page and the coat GLB load; 3D mode runs.
 
 **Lessons**
 - Show the user a realistic picture of the end result early. The 2D-overlay ceiling was explained on day 1 as "Option A", but it only landed when they saw it running next to a generative competitor.
