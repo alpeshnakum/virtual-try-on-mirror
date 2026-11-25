@@ -14,6 +14,7 @@ export type Stats = {
   coveragePct: number;
   camera: string;
   video: string;
+  garment: string;
 };
 
 declare global {
@@ -28,6 +29,7 @@ export class Debug {
   private readonly panel: HTMLElement;
   private readonly maskCanvas = document.createElement("canvas");
   private readonly maskCtx: CanvasRenderingContext2D;
+  private drawn = false;
   private frames = 0;
   private frameMsSum = 0;
   private poseMsSum = 0;
@@ -47,9 +49,13 @@ export class Debug {
     });
   }
 
+  // Draws on its own transparent canvas above the garment.
   draw(ctx: CanvasRenderingContext2D, tracker: Tracker, raw: Float32Array, smooth: Float32Array) {
-    if (!this.visible) return;
+    if (!this.visible && !this.drawn) return;
     const { width, height } = ctx.canvas;
+    ctx.clearRect(0, 0, width, height);
+    this.drawn = this.visible;
+    if (!this.visible) return;
     if (this.maskOn && tracker.maskFresh) {
       this.maskCtx.putImageData(tracker.mask, 0, 0);
       ctx.drawImage(this.maskCanvas, 0, 0, width, height);
@@ -99,7 +105,8 @@ export class Debug {
       `mask     ${s.coveragePct}% of frame`,
       `camera   ${s.camera}`,
       `video    ${s.video}`,
-      "keys     d debug · m mask · f fullscreen",
+      `garment  ${s.garment}`,
+      "keys     d debug · m mask · f fullscreen · g garment · ←/→ switch · r realistic",
     ].join("\n");
   }
 }

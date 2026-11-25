@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-25 1:20 PM (Phase 2: photo pipeline, Garment Editor and the first 3 garments ready; ≤ 10-minute prep still to time by hand. Phase 1 gate still waiting on a real-camera session). Previously 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-25 (Realistic mode built on Decart; waiting for the owner's API key for the first real session). Previously 2026-11-25 4:30 PM (Phase 3: WebGL garment overlay working at 28–30 fps on test clips; Phase 3 test wired; direction change to add a Decart-based Realistic mode after the user compared with Anywear). Previously 2026-11-25 1:20 PM (Phase 2: photo pipeline, Garment Editor and the first 3 garments ready; ≤ 10-minute prep still to time by hand. Phase 1 gate still waiting on a real-camera session). Previously 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -77,11 +77,27 @@ Report: `docs/phase1-report.md`
 - [ ] Remaining 7 garments: anchors, sleeve/hood polygons, erase hangers/mannequins (see `docs/phase2-report.md`)
 - [~] Exit gate: first 3 garments ready ✅ · ≤ 10 minutes per garment still to be timed by a person in the editor
 
-## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1)
+## ✨ Phase 3 — Core Overlay MVP: Half-Sleeve T-Shirts (Milestone 1) 🚧 In progress (started 2026-11-25 3:05 PM)
 
-- [ ] Anchor-to-keypoint mapping, torso mesh warp, half-sleeve warp
-- [ ] Scale/rotation, layer order, garment switching
-- [ ] ≥ 20 fps with overlay
+- [x] Overlay contract (`app/src/render/types.ts`): Fit, LayerMesh, GarmentRenderer with readCoverage for tests
+- [x] Anchor-to-keypoint mapping, torso mesh warp (8×10 grid), half-sleeve warp (8×8 grids attached at the seam, turning with the arm); WebGL2 renderer with cropped layer textures
+- [x] Scale/rotation, layer order (raised sleeves behind, lowered in front), fade in/out, garment switching (←/→, `g` hides)
+- [x] Motion test clips for the fake camera (arms, dance/lean, turn, step, still, walk; Mixkit free license + one CC BY-SA photo, kept outside the repo) + `shots` / `overlay` launcher modes
+- [x] Phase 3 gate test (`?test=overlay`): per garment × pose fps, garment spill off the body, torso coverage; wired into main.ts
+- [x] ≥ 20 fps with overlay: 28–30 fps on the arms clip, same as with the garment off (headed Chrome; headless falls back to SwiftShader at ~1 fps)
+- [ ] Exit gate (Milestone 1) with a real person: `npm run gate`-style run of `?test=overlay`
+- [x] **Direction change (2026-11-25):** the user compared the overlay with Decart's Anywear (live generative AI try-on) and found the overlay "totally low level" (flat sticker look when turning/crossing arms). Decided to add a **Realistic mode** on Decart's Lucy try-on API ($0.02/s), keeping the overlay as the free offline fallback (plan decision 10)
+- [x] Realistic mode (Decart), built 2026-11-25:
+  - `r` toggles it, or start with `?realistic`.
+  - Token endpoint keeps the key server-side.
+  - The garment cutout is sent on white with a prompt from `garment.json`.
+  - ←/→ switches garment without reconnecting.
+  - Streams only while a person is present: pauses after 15 s empty, stops after a 10-minute cap.
+  - Privacy and cost badge.
+  - Falls back to the overlay on any error.
+  - Tested: the no-key path, endpoint security, a bogus key and an invalid token against the real SDK, a mocked full session, and that the key is absent from the production build.
+- [ ] First real Realistic session (≤ 30 s) once `app/.env` has the key: check alignment with the mirrored view, fps while streaming, prompt quality
+- [ ] Owner: create a Decart account and put `DECART_API_KEY` in `app/.env`
 
 ## 🎨 Phase 4 — Realism Pass
 

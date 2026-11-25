@@ -44,9 +44,9 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 
 ## 1. Hard Constraints
 
-- **Zero cost:** free and open-source tools only. No paid APIs, no subscriptions. Check licenses before adding a dependency or model. Commercial-friendly licenses (MIT, Apache-2.0, BSD) are preferred; flag anything non-commercial (e.g. CC BY-NC).
-- **Offline at runtime:** no CDN or network calls while the mirror runs. MediaPipe wasm and models are served from the app's own `public/` folder.
-- **Privacy:** camera frames never leave the PC and are never written to disk, except when the user explicitly takes a snapshot. Snapshots are deleted on session reset or after 1 hour at most.
+- **Zero cost, with one approved exception:** free and open-source tools only, except **Decart's Lucy virtual try-on API for Realistic mode** (user approved 2026-11-25: $0.02/s, pay-as-you-go). No other paid APIs or subscriptions. Check licenses before adding a dependency or model. Commercial-friendly licenses (MIT, Apache-2.0, BSD) are preferred; flag anything non-commercial (e.g. CC BY-NC).
+- **Offline at runtime:** no CDN or network calls while the mirror runs, except Realistic mode's connection to Decart. The free overlay mode must keep working fully offline. MediaPipe wasm and models are served from the app's own `public/` folder.
+- **Privacy:** camera frames never leave the PC and are never written to disk, except when the user explicitly takes a snapshot, and except that **Realistic mode streams the camera to Decart's cloud** while it is switched on (show a visible notice while it streams). Snapshots are deleted on session reset or after 1 hour at most.
 - **Hardware budget:** must run on Intel i5-10400 + Intel UHD 630 (no NVIDIA), 14 GB RAM. Target ≥ 20 fps (ideal 30) with the full overlay; end-to-end latency < 200 ms.
 
 ---
@@ -65,6 +65,11 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
   - Touch devices default to the front camera (`?camera=front|back` overrides). The editor's save endpoint only accepts requests from this PC (loopback), even on the LAN server.
   - The Android phone's browser and scrcpy can't share its camera; stop the `webcam` stream first.
 - **Never `pkill -f <pattern>` where the pattern appears in your own command line** (e.g. `pkill -f 'vite --port 5199'`): it kills the shell running it (exit 144). Kill by pid from `ss -ltnp` instead.
+- **Realistic mode (Decart):**
+  - `GET /__api/decart-token` (Vite plugin in `app/vite.config.ts`) reads `DECART_API_KEY` from `app/.env` on every request. It mints 60 s client tokens limited to `lucy-vton-3.6`, the page's origin and a 615 s session.
+  - Decart's video connection (LiveKit) **stops the camera track it is given on disconnect**, so always pass a clone of the camera track, and keep the SDK's own retries off (they would reuse the stopped track).
+  - The SDK chunk loads only when Realistic mode connects, so the overlay mode makes no network calls.
+  - Test real sessions sparingly ($0.02/s).
 - The user's own `webcam` shell script (outside this repo) can also start the stream; it asks for connection, camera and display mode interactively.
 
 ---
@@ -106,7 +111,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 - Never amend published commits; always make a new commit.
 - Never skip hooks (`--no-verify`). Never force-push `main`.
 - No AI/assistant attribution anywhere: no `Co-Authored-By` trailers or "generated with" lines in commits, PRs, issues or code.
-- Never commit secrets, `.env` files, the phone PIN, or captured images of people.
+- Never commit secrets, `.env` files, the phone PIN, or captured images of people. The Decart API key lives only in git-ignored `app/.env` and is used server-side to mint short-lived client tokens; it must never reach the browser bundle, logs or docs.
 
 ---
 

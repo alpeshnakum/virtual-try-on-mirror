@@ -159,8 +159,33 @@ Chronological log of every working session: what was asked, what was done, decis
   - A first attempt served both protocols on one port by sniffing the first byte; HTTPS hung, because Node's TLS reads the socket handle directly.
   - Verified with curl and with Playwright as the PC and as an emulated phone: redirect, secure context, camera live, Vite live reload connected, LAN save refused.
 - Gotcha repeated: `pkill -f 'vite --port 5199'` killed my own shell (exit 144), because the pattern was in its command line. Added to `CLAUDE.md`: kill by pid.
+- **Phase 3 (from 3:05 PM), parallel helpers:**
+  - Overlay renderer and fit: WebGL2, torso and sleeve grids, layer order, ←/→ switching, `g` hides; 28–30 fps with the overlay on.
+  - Motion test clips (Mixkit free license) plus `shots` and `overlay` launcher modes.
+  - Phase 3 gate test (`?test=overlay`: fps, spill off the person mask, torso coverage per garment × pose).
+- **The user rejected the overlay's look.** They sent a screenshot of the flat tee pasted over a person with arms behind his back: "totally low level", compared with an Instagram video.
+  - The video shows **Decart's Anywear** (anywear.decart.ai), a live generative AI video try-on: the cloud model redraws the person wearing the garment every frame.
+  - Checked pricing: Lucy VTON 3.6 realtime is $0.02/s at 720p (~$72/hour), with free credits for new accounts. The SDK `@decartai/sdk` is MIT. No open real-time alternative was found.
+  - Asked the user; **they chose to add a Decart-based Realistic mode**, keeping the overlay as the free offline fallback.
+  - Updated the plan (decision 10) and CLAUDE.md (one approved paid API, internet and cloud streaming only in Realistic mode, key only in `app/.env`).
+  - Started a helper on the integration: token endpoint, SDK client, cost control, privacy badge.
+- Also found: `--start-fullscreen` doesn't take effect on this desktop (Chrome opens ~900×950), so `npm run mirror` isn't truly full screen; `f` in the page still works.
+- **Realistic mode built** (helper). Key parts:
+  - token endpoint
+  - SDK client with a cloned camera track (LiveKit stops the track it is given)
+  - garment image on white plus a prompt
+  - live garment switching
+  - cost control (stream only while someone is in frame, 15 s pause, 10-minute cap)
+  - privacy and cost badge
+  - fallback to the overlay
+- Tested without spending money: no key, a bogus key, an invalid token against the real SDK, and a mocked full session. No real session yet: the owner still has to create a Decart account and put `DECART_API_KEY` in `app/.env`.
+- User asked whether three.js with predefined 3D garment models would work. Answered:
+  - Yes, a "3D AR filter" look: free, offline, handles turning and elbows.
+  - But every garment needs a rigged 3D model (hours of Blender work each, or generic free models), and it is still not photo-real.
+  - Recommended Decart as the main path; offered a one-garment three.js test if wanted.
 
 **Lessons**
+- Show the user a realistic picture of the end result early. The 2D-overlay ceiling was explained on day 1 as "Option A", but it only landed when they saw it running next to a generative competitor.
 - Give parallel helpers disjoint files and freeze shared inputs (cutouts) before others build on them. That worked: no conflicts across 5 helpers.
 
 **Pending**

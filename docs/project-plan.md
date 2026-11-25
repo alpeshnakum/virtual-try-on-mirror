@@ -44,6 +44,7 @@ A "magic mirror" running on this PC. The Oppo phone acts as the camera and the S
 | 6 | Sleeve order | Half sleeve first (MVP), then full sleeve, collars, hoodies, jackets |
 | 7 | Input method | **Hand gestures are core.** The user stands ~2 m away and can't reach a mouse. Hover-to-select "air buttons" + swipe, with wireless keyboard/mouse fallback |
 | 8 | Snapshots | Saved locally only; auto-deleted when the session resets (person gone for 30 s) or after 1 hour at most |
+| 10 | Realism | **Decided 2026-11-25** after comparing with Decart's Anywear: the flat 2D overlay can never look like real clothing when the person turns, crosses arms or moves fast. Add a **Realistic mode** using Decart's cloud **Lucy virtual try-on** (live generative AI video, `@decartai/sdk`, MIT). Cost: **$0.02 per second** at 720p (≈ $1.20/min, ≈ $72/hour of streaming); new accounts get free test credits. Needs internet and sends camera video to Decart. The free offline 2D overlay stays as the fallback. Cost control: stream only while a person is in frame |
 | 9 | Leftover files from the photo approach | All deleted on 2026-11-24 (code and ~5 GB of model cache). Phase 11 rebuilds a worker from scratch if needed |
 
 ## 4. Technology
