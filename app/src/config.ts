@@ -86,3 +86,41 @@ export const REALISTIC = {
   retryMs: 3000,
   messageMs: 10_000,
 } as const;
+
+// 3D try-on (src/three/). Metres are in the model's canonical frame (model-meta.ts); "span" is the body's
+// shoulder-joint span (landmarks 11–12).
+export const TRY_ON_3D = {
+  // Garment shoulder seam span over the body's shoulder-joint span: sets the model's scale. A garment whose hem
+  // would then end above the hip joints is scaled up to reach them, by at most maxUpscale.
+  seamOverJoint: 1.3,
+  maxUpscale: 1.15,
+  // The rig's shoulder joint sits this far below the seam's outer end (spans), like FIT.shoulderUp.
+  jointDown: 0.14,
+  // Body shoulder-joint to hip-joint length (spans) the garment is fitted for (measured on the test clips), the
+  // lengthwise torso stretch allowed for other proportions, and where between hips and shoulders the hips/chest
+  // weights blend.
+  torsoLength: 1.75,
+  minTorsoStretch: 0.85,
+  maxTorsoStretch: 1.2,
+  waist: 0.35,
+  // Share of the landmarks' forward/back lean applied to the torso.
+  pitchGain: 0.7,
+  // Skin weight blends (metres): either side of the armhole, around the elbow, around the waist.
+  armholeBlend: 0.05,
+  elbowBlend: 0.06,
+  waistBlend: 0.15,
+  // Sleeves stretch lengthwise so the elbow and cuff reach the body's elbow and wrist, within these limits.
+  minStretch: 0.7,
+  maxStretch: 1.4,
+  // Depth-only stand-ins for the body inside the garment, as a share of its inner size, and for the head and
+  // neck (spans).
+  inset: 0.85,
+  headWidth: 0.45,
+  neckRadius: 0.16,
+  // Arms and hands follow landmarks seen at least this well; otherwise they keep their last direction.
+  minVisibility: 0.3,
+  // A hand more than this far behind the shoulders (spans) is behind the body and not drawn over the garment.
+  handBehind: 0.15,
+  // Canvas resolution share for the 3D render (CSS scales it up).
+  renderScale: 2 / 3,
+} as const;

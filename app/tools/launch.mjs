@@ -6,7 +6,8 @@ import { createServer } from "vite";
 // mirror: open the app full screen · gate: run the Phase 1 test and save results · overlay [label]: same for the Phase 3 test
 // stats <seconds>: print live stats · shots <label> <s,s,...>: screenshots to results/<label>-<s>s.png, s seconds after the camera is live
 // FAKE_VIDEO=<file.y4m|.mjpeg> replaces the phone camera with a looping test clip; FAKE_VIDEO=pattern uses Chrome's test pattern.
-// PORT=<port> uses another dev server port (default 5173); DEBUG=1 opens shots with ?debug.
+// PORT=<port> uses another dev server port (default 5173); DEBUG=1 opens shots with ?debug; QUERY=<k=v&...> adds
+// query parameters, e.g. QUERY=mode=3d.
 const mode = process.argv[2] ?? "mirror";
 const label = process.argv[3] ?? (mode === "overlay" ? "phase3-gate" : "phase1-gate");
 const fake = process.env.FAKE_VIDEO;
@@ -37,7 +38,8 @@ try {
   page.on("console", (msg) => {
     if (msg.type() === "error") console.error("[page]", msg.text());
   });
-  await page.goto(`${url}${query}`);
+  const extra = process.env.QUERY;
+  await page.goto(`${url}${query}${extra ? `${query ? "&" : "?"}${extra}` : ""}`);
 
   if (mode === "gate" || mode === "overlay") {
     await page.waitForFunction(() => window.__done === true, null, { timeout: 60 * 60 * 1000, polling: 1000 });

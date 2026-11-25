@@ -64,6 +64,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
   - **USB (Android):** `npm run phone` uses `adb reverse tcp:5173 tcp:5173` so the phone opens `http://localhost:5173`.
   - Touch devices default to the front camera (`?camera=front|back` overrides). The editor's save endpoint only accepts requests from this PC (loopback), even on the LAN server.
   - The Android phone's browser and scrcpy can't share its camera; stop the `webcam` stream first.
+- **Never upload the `<video>` element to WebGL per frame** (`texImage2D(video)`): camera frames are in CPU memory and it blocked ~15 ms a frame. Use the view canvas the video is already drawn on (GPU copy).
 - **Never `pkill -f <pattern>` where the pattern appears in your own command line** (e.g. `pkill -f 'vite --port 5199'`): it kills the shell running it (exit 144). Kill by pid from `ss -ltnp` instead.
 - **Realistic mode (Decart):**
   - `GET /__api/decart-token` (Vite plugin in `app/vite.config.ts`) reads `DECART_API_KEY` from `app/.env` on every request. It mints 60 s client tokens limited to `lucy-vton-3.6`, the page's origin and a 615 s session.
@@ -130,6 +131,7 @@ A live webcam "magic mirror": a person stands in front of the camera, picks a ga
 | Garment format | `app/src/garment.ts`; data in `app/public/garments/<id>/garment.json` (+ git-ignored `source.*`, `cutout.png`) |
 | Garment Editor | `app/editor.html`, `app/src/editor/`; layer split in `app/src/garment-layers.ts` |
 | Garment photo pipeline | `app/scripts/prepare-garments.sh`, `app/tools/garment-prep/` (Python venv + rembg, git-ignored) |
+| 3D try-on (three.js) | `app/src/three/` (`try-on.ts` mode, `rig.ts` procedural skinning, `pose.ts` landmarks → bones, `hands.ts`); models in `app/public/models3d/` (`index.json`, `<id>.json`; GLBs git-ignored, made by `app/tools/prepare-model.mjs`) |
 
 ---
 
