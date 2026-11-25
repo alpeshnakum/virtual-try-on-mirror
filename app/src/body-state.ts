@@ -38,7 +38,7 @@ export class BodyState {
     if (!inside(L_SHOULDER) || !inside(R_SHOULDER)) return "partial";
 
     const shoulderW = Math.hypot(p[2 * L_SHOULDER] - p[2 * R_SHOULDER], p[2 * L_SHOULDER + 1] - p[2 * R_SHOULDER + 1]);
-    this.shoulderRatio = shoulderW / width;
+    this.shoulderRatio = shoulderW / Math.max(width, height);
     if (this.shoulderRatio > FRAMING.tooCloseShoulderRatio || !inside(L_HIP) || !inside(R_HIP)) return "tooClose";
     if (this.shoulderRatio < FRAMING.tooFarShoulderRatio) return "tooFar";
 

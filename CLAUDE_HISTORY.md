@@ -150,6 +150,9 @@ Chronological log of every working session: what was asked, what was done, decis
   - One helper briefly emptied a `garment.json` with a bad Python write and restored it at once.
 - Committed and pushed after every step; merged to `main` at the end of the session.
 
+- 2:43 PM onward: user confirmed Phase 2 is not fully closed (≤ 10-minute hand timing pending). User tried `http://192.168.29.26:5173` and got ERR_CONNECTION_REFUSED: the dev server only listens on 127.0.0.1, and Chrome would block the camera on a plain-http LAN address anyway. User then asked to test on the phone: added `npm run phone` (adb reverse over USB, phone opens `http://localhost:5173/?camera=front`, a secure context), `?camera=front|back`, a canvas that follows portrait video, and responsive text. The PC path was re-checked on the Chrome test pattern.
+- User asked what Phases 1 and 2 include, since the mirror only shows messages like "Step back". Explained: Phase 1 is tracking only (press `d` to see it); Phase 2 is the garment prep tools (`/editor.html`); shirts first appear on the body in Phase 3.
+
 **Lessons**
 - Give parallel helpers disjoint files and freeze shared inputs (cutouts) before others build on them. That worked: no conflicts across 5 helpers.
 

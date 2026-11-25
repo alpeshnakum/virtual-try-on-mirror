@@ -9,7 +9,8 @@
     "typecheck": "tsc -p .",
     "mirror": "node tools/launch.mjs mirror",
     "gate": "node tools/launch.mjs gate",
-    "garments": "bash scripts/prepare-garments.sh"
+    "garments": "bash scripts/prepare-garments.sh",
+    "phone": "bash scripts/phone.sh"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

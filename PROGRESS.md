@@ -61,6 +61,7 @@ Report: `docs/phase1-report.md`
 - [x] Guided gate test (`npm run gate`) and measurable gate criteria in the plan
 - [x] Smoke check on Chrome's test pattern: camera live 1280×720, 17.5–19.7 fps with nobody in frame
 - [x] Code review by a second agent: 2 bugs + 8 risks fixed (gate recovery could read 0 ms, hidden load error, hanging camera open, still-time gaps, goOut timeout, Chrome outliving the launcher)
+- [x] Phone test mode (2026-11-25): `npm run phone` opens the app in the phone's own browser with its front/back camera over USB (`adb reverse`); `?camera=front|back`; canvas follows the video's shape (portrait works); guidance text scales to small screens
 - [x] Fake-camera check with test clips of a person: still clip tracked at 25–29 fps, smoothed jitter 0.1 px/frame (raw 0.4); walk clip recovery 317 / 250 / 283 ms
 - [ ] Exit gate with the user: stand still 10 s (≤ 1.5 px/frame avg, ≤ 4 px p95) · walk out/in 3× (recovery < 500 ms) · camera reconnect after restarting the stream
 
