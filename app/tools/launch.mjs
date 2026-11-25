@@ -1,7 +1,7 @@
+import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { createServer } from "vite";
 
 // mirror: open the app full screen · gate: run the Phase 1 test and save results · overlay [label]: same for the Phase 3 test
 // stats <seconds>: print live stats · shots <label> <s,s,...>: screenshots to results/<label>-<s>s.png, s seconds after the camera is live
@@ -16,9 +16,13 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const port = Number(process.env.PORT ?? 5173);
 const url = `http://localhost:${port}/`;
 
-const running = await fetch(url).then(() => true, () => false);
-const server = running ? null : await createServer({ root, server: { port, strictPort: true } });
-await server?.listen();
+const up = () => fetch(url).then(() => true, () => false);
+
+// The full dev server, so phones on the Wi-Fi can open the same app while the mirror runs.
+const server = (await up())
+  ? null
+  : spawn(process.execPath, [`${root}tools/dev-server.mjs`], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "inherit", "inherit"] });
+for (let i = 0; server && i < 240 && !(await up()); i++) await new Promise((r) => setTimeout(r, 250));
 
 const browser = await chromium.launch({
   executablePath: "/usr/bin/google-chrome",
@@ -69,5 +73,5 @@ try {
   }
 } finally {
   await browser.close().catch(() => undefined);
-  await server?.close();
+  server?.kill("SIGTERM");
 }
