@@ -12,8 +12,8 @@ const ctx = view.getContext("2d", { alpha: false })!;
 const guideEl = document.getElementById("guide")!;
 const params = new URLSearchParams(location.search);
 
-const W = view.width;
-const H = view.height;
+let W = view.width;
+let H = view.height;
 const raw = new Float32Array(LANDMARKS * 2);
 const smooth = new Float32Array(LANDMARKS * 2);
 const filter = new OneEuroFilter(LANDMARKS * 2, SMOOTHING.minCutoff, SMOOTHING.beta, SMOOTHING.dCutoff);
@@ -45,9 +45,24 @@ const camera = new Camera(
   },
 );
 
+// A phone held upright gives a tall picture: keep the canvas at the video's shape, long side 1920.
+function fitCanvas() {
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (!vw || !vh) return;
+  const scale = 1920 / Math.max(vw, vh);
+  const w = Math.round(vw * scale);
+  const h = Math.round(vh * scale);
+  if (w === W && h === H) return;
+  view.width = W = w;
+  view.height = H = h;
+  filter.reset();
+}
+
 function onFrame(now: number) {
   handle = video.requestVideoFrameCallback(onFrame);
   camera.frameArrived();
+  fitCanvas();
   if (!tracker.ready) {
     ctx.drawImage(video, 0, 0, W, H);
     setGuide(trackerError || "Loading…");

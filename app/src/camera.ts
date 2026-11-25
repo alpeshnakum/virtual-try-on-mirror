@@ -48,22 +48,21 @@ export class Camera {
     clearTimeout(this.retryTimer);
     this.retryTimer = window.setTimeout(() => this.lost("camera did not open in time"), CAMERA.openTimeoutMs);
     try {
-      const device = await findDevice();
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          deviceId: { exact: device.deviceId },
-          width: { ideal: CAMERA.width },
-          height: { ideal: CAMERA.height },
-          frameRate: { ideal: CAMERA.fps },
-        },
-        audio: false,
-      });
+      const facing = new URLSearchParams(location.search).get("camera");
+      const video: MediaTrackConstraints = {
+        width: { ideal: CAMERA.width },
+        height: { ideal: CAMERA.height },
+        frameRate: { ideal: CAMERA.fps },
+      };
+      if (facing) video.facingMode = facing === "back" ? "environment" : "user";
+      else video.deviceId = { exact: (await findDevice()).deviceId };
+      const stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
       if (generation !== this.generation) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
       this.stream = stream;
-      this.label = device.label;
+      this.label = stream.getVideoTracks()[0].label;
       this.error = "";
       stream.getVideoTracks()[0].addEventListener("ended", () => this.lost("track ended"));
       this.video.srcObject = stream;

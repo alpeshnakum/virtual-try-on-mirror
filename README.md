@@ -22,6 +22,14 @@ npm run dev          # app server only, for development: http://localhost:5173 (
 
 Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
+**Try it on the phone itself** (USB cable, phone unlocked, `webcam` stream stopped first because the phone has one camera user at a time):
+
+```bash
+npm run phone           # front camera; `npm run phone -- back` for the back camera
+```
+
+This tunnels the phone's `localhost:5173` to the PC over USB (`adb reverse`) and opens the app in the phone's browser. Opening the PC's network address (`http://192.168.x.x:5173`) doesn't work: the server only listens on this PC, and Chrome blocks the camera on plain-http network addresses.
+
 ## Prepare garments
 
 ```bash
