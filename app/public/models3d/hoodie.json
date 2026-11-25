@@ -1,0 +1,32 @@
+{
+  "id": "hoodie",
+  "name": "Hoodie",
+  "file": "/models3d/hoodie.glb",
+  "source": {
+    "file": "hoodie.glb",
+    "origin": "https://sketchfab.com/3d-models/hoodie-2c674228f1e946b5b8f508f8f818e130",
+    "author": "yogaminggames",
+    "license": "CC-BY-4.0",
+    "attribution": "\"Hoodie\" (https://sketchfab.com/3d-models/hoodie-2c674228f1e946b5b8f508f8f818e130) by yogaminggames, licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "transform": {
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "translation": [0, 0, 0]
+  },
+  "anchors": {
+    "neck": [0, 0.609, 0.0835],
+    "shoulderLeft": [0.263, 0.604, -0.0435],
+    "shoulderRight": [-0.275, 0.595, -0.0555],
+    "armpitLeft": [0.225, 0.374, -0.0185],
+    "armpitRight": [-0.236, 0.371, -0.0185],
+    "elbowLeft": [0.386, 0.332, -0.0455],
+    "elbowRight": [-0.396, 0.324, -0.0405],
+    "cuffLeft": [0.597, 0.153, 0.0625],
+    "cuffRight": [-0.597, 0.154, 0.0615],
+    "hemLeft": [0.207, 0.017, -0.0225],
+    "hemRight": [-0.203, 0.017, -0.0275],
+    "hoodTop": [0.005, 0.781, -0.1235]
+  },
+  "vertices": 38951
+}

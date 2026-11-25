@@ -31,3 +31,7 @@ app/tools/garment-prep/models/
 .claude/settings.local.json
 __pycache__/
 app/.cert/
+
+# 3D garment models (licenses vary; large binaries)
+*.glb
+*.gltf

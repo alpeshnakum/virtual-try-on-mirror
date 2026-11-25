@@ -196,3 +196,35 @@ Chronological log of every working session: what was asked, what was done, decis
   - optionally replace tee-black-print with a front-view photo
 - Carried forward from Phase 0: charger/powered hub; final physical setup.
 - About 1.5 GB of unused rembg models (u2net, isnet, birefnet-lite) sit in `app/tools/garment-prep/models/` (git-ignored); they can be deleted.
+
+---
+
+## 2026-11-25 — Session 4: three.js 3D try-on test
+
+**Asked**
+- Build a three.js 3D garment try-on as a mode of the mirror app: the jacket stays on the person and follows turning, raised/bent arms, leaning and stepping, live, looking as good as reasonably possible. Models (coat-leather, hoodie) prepared in parallel by another helper.
+- Mid-way the user said: forget the images, use 3D models only, no other files. Then: commit and push everything once completed.
+
+**Done**
+- 3D mode: `?mode=3d`, `3` toggles, ←/→ switches models; three.js lazy-loaded. Files: `app/src/three/{try-on,rig,pose,hands}.ts`; tracker exposes world landmarks; launcher takes `QUERY=mode=3d`.
+- Procedural rig at load: 6 flat bones so each can be stretched along its limb; sleeves found by connectivity (flood from the elbow/cuff anchors that may not cross the armhole), since a hanging sleeve comes within centimetres of the torso. The coat welds into 115 separate pieces, so small parts copy the nearest surface's weights and cords near a sleeve go with it.
+- Posing: landmarks lifted to 3D (x, y from the image, depth from world landmarks scaled by comparing shoulder + torso lengths), so an orthographic camera puts every joint exactly on its landmark. Chest from the shoulder line, hips anchored at the hip landmarks, sleeves aimed and stretched to elbow and wrist.
+- Occluders: head, jaw (added after a bowed chin showed the collar over it) and neck; a body column built from the garment's innermost layer (an outer-extent version hid the coat's inner vest); arm tubes clear of the shoulder (they poked through on raised arms).
+- Hands from the camera image over the garment, keyed to the face's skin chroma. The hand now points away from the elbow: blurred knuckle points once turned it back over the bare forearm, painting skin over the sleeve.
+- An offline rig harness (scratchpad, not committed) posed the rig on synthetic poses and rasterised weights and occluders to PNG, which made weight bugs visible without the browser.
+- Screenshots on the arms, dance, turn, step and still clips for both models; fps measured with interleaved 2D/3D runs.
+
+**Decisions**
+- Scale: seam span 1.3× the shoulder-joint span (1.2 left bare upper arms showing); garments whose hem would end above the hips are scaled up to reach them (≤ 1.15×), because the hoodie's seams sit out on the arm (drop shoulders) and it looked cropped.
+- 3D render at 2/3 resolution (1280×720, the camera's own resolution).
+- "Sideways" keeps the 3D garment on (it shows the side) and drops the "Face the camera" prompt in 3D mode.
+- Read "3D models only, no other files" as: no image-based garments or extra model files. The 2D overlay code stays in place as the default mode; whether 3D becomes the default is the owner's call.
+
+**Problems and fixes**
+- 3D cost ~15 ms of blocking time per frame: `texImage2D(video)` for the hand overlay (camera frames are in CPU memory). Now the already-drawn view canvas is the texture source (GPU copy): render call 0.4 ms.
+- The machine was shared with the user's own Chrome tabs and the phone stream, so even 2D ran at ~20 fps instead of 28–30; fps compared with interleaved runs.
+
+**Pending**
+- Real-camera session with the owner; fps check with nothing else on the GPU.
+- Known issues listed in PROGRESS.md (shoulder thinning on raised arms, stretched straps, untextured hoodie, coat license unknown).
+

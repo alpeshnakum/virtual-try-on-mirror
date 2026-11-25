@@ -6,8 +6,8 @@
     <title>Try-On Mirror</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: system-ui, sans-serif; }
-      #view, #realistic, #garment, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
-      #realistic, #garment, #overlay { pointer-events: none; }
+      #view, #realistic, #garment, #garment3d, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
+      #realistic, #garment, #garment3d, #overlay { pointer-events: none; }
       #realistic-badge { position: fixed; top: 16px; right: 16px; max-width: 48vw; padding: 8px 14px; border-radius: 10px;
         background: rgba(0, 0, 0, 0.65); font: 600 clamp(13px, 1.3vw, 22px)/1.4 system-ui, sans-serif; pointer-events: none; }
       #realistic-badge.live::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.5em;
@@ -33,6 +33,7 @@
   <body>
     <canvas id="view" width="1920" height="1080"></canvas>
     <canvas id="garment" width="1920" height="1080"></canvas>
+    <canvas id="garment3d" width="1920" height="1080"></canvas>
     <video id="realistic" playsinline muted hidden></video>
     <canvas id="overlay" width="1920" height="1080"></canvas>
     <div id="garment-name"></div>
