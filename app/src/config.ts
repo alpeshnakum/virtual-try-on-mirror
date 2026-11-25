@@ -33,3 +33,39 @@ export const FRAMING = {
 export const PRESENCE = {
   maskEveryNFrames: 6,
 };
+
+// Garment fitting (render/fit.ts). sw = body shoulder width between the shoulder joints, tl = torso length from the
+// shoulder midpoint to the hip midpoint.
+export const FIT = {
+  // The garment's shoulder seam sits outside and above the joint.
+  shoulderOut: 0.12, // sw
+  shoulderUp: 0.14, // sw
+  hemDown: 0.1, // tl below the hip joints
+  // Hem width = garment shoulder span on the body × the garment's own hem/shoulder ratio × hemScale.
+  hemScale: 0.9,
+  // A sleeve follows the torso on the attached share of its shoulder→armpit seam and turns fully with the arm from
+  // bendEnd sleeve lengths away from it. The attached share falls from sleeveSeam to 0 as the arm's turn away from
+  // the garment's own sleeve angle grows from detachStart to detachEnd (radians).
+  sleeveSeam: 1,
+  bendStart: 0.05,
+  bendEnd: 0.45,
+  detachStart: 0.5,
+  detachEnd: 1.4,
+  // Largest turn towards the body (radians).
+  maxInward: 0.7,
+  // Share of the garment's height kept between its shoulder line and neck points, and above the neck points (stand-up
+  // collars, the inside back of the neck).
+  neckRise: 0.6,
+  aboveNeck: 0.4,
+  // The garment top stays this far below the mouth; a bowed head squashes the part above the shoulder line.
+  chinGap: 0.25, // sw
+  // Elbow nearer than this to the shoulder (arm pointing at the camera) keeps the last sleeve angle.
+  minArm: 0.15, // sw
+  // Elbow above the shoulder line by more than this puts the sleeve behind the torso.
+  raised: 0, // sw
+  raisedHysteresis: 0.05, // sw
+  fadeInMs: 250,
+  fadeOutMs: 400,
+  // Keep drawing through short "partial" moments.
+  partialGraceMs: 1000,
+};
