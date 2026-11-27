@@ -230,3 +230,20 @@ Chronological log of every working session: what was asked, what was done, decis
 - Real-camera session with the owner; fps check with nothing else on the GPU.
 - Known issues listed in PROGRESS.md (shoulder thinning on raised arms, stretched straps, untextured hoodie, coat license unknown).
 
+
+---
+
+## 2026-11-27 — Session 5: URL per 3D model
+
+**Asked**
+- A URL for the hoodie 3D model; `?mode=3d` always opened on the leather coat. Then: both URLs.
+
+**Done**
+- `?model=<id>` picks the starting 3D model (unknown or missing id falls back to the first in `models3d/index.json`). URLs: `/?mode=3d&model=coat-leather` and `/?mode=3d&model=hoodie`.
+- Verified with the fake camera (`QUERY='mode=3d&model=hoodie'`): stats report `3d:hoodie` and `3d:coat-leather`.
+
+**Decisions**
+- A URL parameter instead of a touch gesture: phones have no arrow keys, and a URL is what the user asked for.
+
+**Pending**
+- Same as Session 4.
