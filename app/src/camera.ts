@@ -36,10 +36,6 @@ export class Camera {
     }, 500);
   }
 
-  get mediaStream(): MediaStream | null {
-    return this.stream;
-  }
-
   frameArrived() {
     this.lastFrame = performance.now();
     if (this.status !== "live") this.setStatus("live");

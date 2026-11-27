@@ -44,7 +44,8 @@ A "magic mirror" running on this PC. The Oppo phone acts as the camera and the S
 | 6 | Sleeve order | Half sleeve first (MVP), then full sleeve, collars, hoodies, jackets |
 | 7 | Input method | **Hand gestures are core.** The user stands ~2 m away and can't reach a mouse. Hover-to-select "air buttons" + swipe, with wireless keyboard/mouse fallback |
 | 8 | Snapshots | Saved locally only; auto-deleted when the session resets (person gone for 30 s) or after 1 hour at most |
-| 10 | Realism | **Decided 2026-11-25** after comparing with Decart's Anywear: the flat 2D overlay can never look like real clothing when the person turns, crosses arms or moves fast. Add a **Realistic mode** using Decart's cloud **Lucy virtual try-on** (live generative AI video, `@decartai/sdk`, MIT). Cost: **$0.02 per second** at 720p (≈ $1.20/min, ≈ $72/hour of streaming); new accounts get free test credits. Needs internet and sends camera video to Decart. The free offline 2D overlay stays as the fallback. Cost control: stream only while a person is in frame |
+| 10 | Realism | **Revoked 2026-11-27:** the owner rejected the paid Decart API; Realistic mode and its code were removed. Free paths chosen instead: a better live 3D mode plus an optional AI photo snapshot (decision 11). Original decision, 2026-11-25: after comparing with Decart's Anywear: the flat 2D overlay can never look like real clothing when the person turns, crosses arms or moves fast. Add a **Realistic mode** using Decart's cloud **Lucy virtual try-on** (live generative AI video, `@decartai/sdk`, MIT). Cost: **$0.02 per second** at 720p (≈ $1.20/min, ≈ $72/hour of streaming); new accounts get free test credits. Needs internet and sends camera video to Decart. The free offline 2D overlay stays as the fallback. Cost control: stream only while a person is in frame |
+| 11 | Image-only garments, free realism | **Decided 2026-11-27.** The owner supplies only a garment image. The app says whether it is valid and why, and if it is, prepares the garment automatically with no hand editing (Phase 2b). Free paths only: a better live 3D mode that wears the uploaded image, plus an optional photo-real AI snapshot (not live). Photo-real live video needs a paid cloud service or a large GPU, so it is out of scope |
 | 9 | Leftover files from the photo approach | All deleted on 2026-11-24 (code and ~5 GB of model cache). Phase 11 rebuilds a worker from scratch if needed |
 
 ## 4. Technology
@@ -166,6 +167,22 @@ Measured with `npm run gate` (set 2026-11-24): over 10 s standing still, the smo
 6. Prepare the first 3 garments (half-sleeve types) for Phase 3.
 
 **Exit gate:** a garment can be prepared in ≤ 10 minutes; first 3 garments ready.
+
+### Phase 2b — Image-only garment onboarding · decided 2026-11-27
+
+The owner gives an image and nothing else. Everything runs locally on the CPU with free, commercial-friendly models.
+
+1. **Input:** `npm run add-garment -- <file or URL>`, or an "Add garment" page (drop an image; dev server only, this PC only).
+2. **Validation.** The result is valid or invalid, with the reasons in plain words:
+   - file: JPEG/PNG/WebP, shorter side ≥ 600 px, not blurry
+   - background removal finds one whole garment, not cut off at the image edge
+   - type is in scope (t-shirt, shirt, hoodie, jacket), using zero-shot CLIP (MIT) on the CPU
+   - front view; laid flat, ghost mannequin or on a hanger; no person wearing it
+3. **Automatic preparation:** cutout (rembg BiRefNet, existing) → anchors and sleeve/hood polygons found from the garment's outline → `garment.json` with status `ready` → added to the catalog. The result checks itself (symmetry, order of points) and is rejected rather than shown broken.
+4. **Accuracy check:** automatic anchors compared with the hand-placed ones on the 3 ready garments; then the other 7 catalog garments prepared automatically.
+5. **Later stages:** the uploaded image on a 3D template garment per type, so it turns and moves with the body (live 3D); then the optional AI snapshot (Phase 11).
+
+**Exit gate:** a valid product photo becomes a wearable garment with no hand editing, in ≤ 2 minutes; invalid images are rejected with a reason; automatic anchors are within 5% of the shoulder width of the hand-placed ones.
 
 ### Phase 3 — Core overlay MVP: half-sleeve t-shirts · ~5–7 days
 

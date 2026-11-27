@@ -1,61 +1,11 @@
 import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv, type Plugin } from "vite";
-import { REALISTIC } from "./src/config.ts";
+import { defineConfig, type Plugin } from "vite";
 
 const GARMENT_ID = /^[a-z0-9-]+$/;
 const MAX_BODY = 5 * 1024 * 1024;
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
-// This PC and phones on the Wi-Fi. Any other Host (a DNS-rebinding site) gets no token.
-const APP_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2})(:\d+)?$/;
-
-// Dev only: Realistic mode gets a short-lived Decart client token from GET /__api/decart-token. The permanent
-// DECART_API_KEY is read from app/.env on every request (no restart after adding it) and never leaves this process.
-function decartToken(): Plugin {
-  return {
-    name: "decart-token",
-    apply: "serve",
-    configureServer(server) {
-      server.middlewares.use("/__api/decart-token", async (req, res) => {
-        const reply = (status: number, body: Record<string, string>) => {
-          res.statusCode = status;
-          res.setHeader("Content-Type", "application/json");
-          res.setHeader("Cache-Control", "no-store");
-          res.end(JSON.stringify(body));
-        };
-        if (req.method !== "GET") return reply(405, { error: "forbidden", message: "GET only" });
-        const host = req.headers.host ?? "";
-        const origin = `${"encrypted" in req.socket ? "https" : "http"}://${host}`;
-        // Only the app's own pages: browsers mark other sites' requests cross-site and send their Origin.
-        if (
-          !APP_HOST.test(host) ||
-          req.headers["sec-fetch-site"] !== "same-origin" ||
-          (req.headers.origin && req.headers.origin !== origin)
-        ) {
-          return reply(403, { error: "forbidden", message: "only the mirror's own pages may request a token" });
-        }
-        const apiKey = loadEnv(server.config.mode, server.config.envDir, "").DECART_API_KEY?.trim();
-        if (!apiKey) return reply(503, { error: "no-key", message: "No Decart API key: add DECART_API_KEY=... to app/.env" });
-        try {
-          const { createDecartClient } = await import("@decartai/sdk");
-          const token = await createDecartClient({ apiKey, telemetry: false }).tokens.create({
-            allowedModels: [REALISTIC.model],
-            allowedOrigins: [origin],
-            constraints: { realtime: { maxSessionDuration: REALISTIC.maxStreamMs / 1000 + 15 } },
-          });
-          reply(200, { apiKey: token.apiKey, expiresAt: token.expiresAt });
-        } catch (error) {
-          const status = (error as { data?: { status?: unknown } }).data?.status;
-          if (status === 401 || status === 403) return reply(502, { error: "auth", message: `Decart rejected the API key (${status})` });
-          if (status === 402) return reply(502, { error: "credits", message: "Decart account is out of credits (402)" });
-          const detail = String((error as { message?: unknown }).message ?? error).replaceAll(apiKey, "***").slice(0, 300);
-          reply(502, { error: "network", message: `Decart token request failed: ${detail}` });
-        }
-      });
-    },
-  };
-}
 
 // Dev only: the Garment Editor saves garment.json files through POST /__api/garments/<id>.
 function garmentApi(): Plugin {
@@ -111,7 +61,7 @@ function garmentApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [garmentApi(), decartToken()],
+  plugins: [garmentApi()],
   build: {
     rolldownOptions: {
       input: {

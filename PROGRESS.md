@@ -2,7 +2,7 @@
 
 > 🪞 **Project:** Virtual Try-On Mirror (live camera, 2D pose-tracked overlay)
 > 📦 **Total Phases:** 12 (Phase 0 – Phase 11, Phase 11 optional), see `docs/project-plan.md`
-> 📅 **Last Updated:** 2026-11-27 (3D mode takes `?model=<id>`, so each 3D model has its own URL; verified with the fake camera). Previously 2026-11-25 (3D try-on test with the coat and hoodie merged; confirmed working on the user's iPhone over Wi-Fi). Previously 2026-11-25 5:55 PM (three.js 3D try-on test built: `?mode=3d` / key `3`, procedural rig on the coat and hoodie models, 19–26 fps on test clips vs 20–21 fps for 2D under the same background load). Previously 2026-11-25 (Realistic mode built on Decart; waiting for the owner's API key for the first real session). Previously 2026-11-25 4:30 PM (Phase 3: WebGL garment overlay working at 28–30 fps on test clips; Phase 3 test wired; direction change to add a Decart-based Realistic mode after the user compared with Anywear). Previously 2026-11-25 1:20 PM (Phase 2: photo pipeline, Garment Editor and the first 3 garments ready; ≤ 10-minute prep still to time by hand. Phase 1 gate still waiting on a real-camera session). Previously 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
+> 📅 **Last Updated:** 2026-11-27 1:15 PM (owner rejected the paid Decart API: Realistic mode removed; new direction, Phase 2b: the owner gives only a garment image, the app validates it and prepares it automatically; free realism = better 3D mode + AI snapshot. Full project backup: `~/Documents/local/virtual-try-on-platform-27Nov2026.zip`, 1.8 GB). Previously 2026-11-27 (3D mode takes `?model=<id>`, so each 3D model has its own URL; verified with the fake camera). Previously 2026-11-25 (3D try-on test with the coat and hoodie merged; confirmed working on the user's iPhone over Wi-Fi). Previously 2026-11-25 5:55 PM (three.js 3D try-on test built: `?mode=3d` / key `3`, procedural rig on the coat and hoodie models, 19–26 fps on test clips vs 20–21 fps for 2D under the same background load). Previously 2026-11-25 (Realistic mode built on Decart; waiting for the owner's API key for the first real session). Previously 2026-11-25 4:30 PM (Phase 3: WebGL garment overlay working at 28–30 fps on test clips; Phase 3 test wired; direction change to add a Decart-based Realistic mode after the user compared with Anywear). Previously 2026-11-25 1:20 PM (Phase 2: photo pipeline, Garment Editor and the first 3 garments ready; ≤ 10-minute prep still to time by hand. Phase 1 gate still waiting on a real-camera session). Previously 2026-11-24 (Phase 1 built: `app/` with camera auto-reconnect, pose + segmentation, smoothing, framing guidance, debug overlay and a guided gate test; verified on fake-camera clips (jitter 0.1 px, recovery ≤ 317 ms); exit gate with the real camera pending. Garment shortlist of 24 images ready for review). Previously 2026-11-24 (**Phase 0 complete, exit gate passed**: 60-minute USB run 30.1 fps avg with 0 stalls, battery −8%/hour on the PC port; plan updated with the measured pipeline: pose full + selfie segmentation on GPU at 720p, hand tracking only when needed). Previously 2026-11-24 (latency test passed: median 116.7 ms; full benchmark with a person in frame passed: pose full + segmentation GPU 720p at 29.4 fps; test page now has a live camera preview and click-to-start tests; 60-minute USB run in progress). Previously 2026-11-24 (USB stream ran 42.6 min at 29.9 fps with no stalls until the cable was unplugged; PC port holds the phone battery at 20% instead of charging it). Previously 2026-11-24 (Phase 0 in progress: cleanup done, phone camera pipeline verified over Wi-Fi and USB, back camera chosen, Wi-Fi 10-minute stability measured, USB 60-minute stability run started; benchmark with a person in frame and latency test pending. Repository prepared: CLAUDE.md, PROGRESS.md, CLAUDE_HISTORY.md, README, .gitignore)
 >
 > 📅 **Previously:** 2026-11-23 (requirement received, feasibility answered, direction changed from photo upload to live camera, Option A chosen)
 
@@ -20,6 +20,18 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] Decisions: browser app; OPPO phone as webcam over USB; Samsung monitor; 8–10 garments (t-shirts, shirts, hoodies, jackets; half and full sleeve); online images with licenses logged; gestures as main input; back camera
 
 ---
+
+## 🖼️ Phase 2b — Image-only garment onboarding 🚧 Started 2026-11-27
+
+Plan: `docs/project-plan.md` (decision 11, Phase 2b)
+
+- [x] Full project backup before the change: `~/Documents/local/virtual-try-on-platform-27Nov2026.zip` (1.8 GB, 13,097 files, `zip -T` OK)
+- [ ] Input: `npm run add-garment -- <file or URL>` and an "Add garment" page
+- [ ] Validation with plain-word reasons (file, one whole garment, type via CLIP, front view, no person)
+- [ ] Automatic anchors and sleeve/hood polygons from the outline, self-check, `status: ready`, added to the catalog
+- [ ] Accuracy vs the 3 hand-annotated garments; other 7 catalog garments prepared automatically
+- [ ] Uploaded image on a 3D template garment (live 3D)
+- [ ] Optional AI snapshot (Phase 11)
 
 ## 🔧 Phase 0 — Setup, Camera Pipeline & Feasibility Spike ✅ Complete (2026-11-24)
 
@@ -96,8 +108,7 @@ Report: `docs/phase1-report.md`
   - Privacy and cost badge.
   - Falls back to the overlay on any error.
   - Tested: the no-key path, endpoint security, a bogus key and an invalid token against the real SDK, a mocked full session, and that the key is absent from the production build.
-- [ ] First real Realistic session (≤ 30 s) once `app/.env` has the key: check alignment with the mirrored view, fps while streaming, prompt quality
-- [ ] Owner: create a Decart account and put `DECART_API_KEY` in `app/.env`
+- [x] **Realistic mode removed (2026-11-27):** the owner rejected Decart because it is paid. Code, token endpoint and `@decartai/sdk` deleted; it never ran a real session
 
 ## 🧊 3D Try-On Test (three.js) 🚧 In progress (started 2026-11-25 5:10 PM)
 

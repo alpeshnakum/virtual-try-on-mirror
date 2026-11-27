@@ -7,7 +7,6 @@ import { loadGarment } from "./garment-layers";
 import { GateTest } from "./gate-test";
 import { OneEuroFilter } from "./one-euro";
 import { OverlayTest } from "./overlay-test";
-import { Realistic } from "./realistic/realistic";
 import { Fitter } from "./render/fit";
 import { WebGLRenderer } from "./render/webgl-renderer";
 import type { TryOn3D } from "./three/try-on";
@@ -43,11 +42,6 @@ const overlayTest = params.get("test") === "overlay" ? new OverlayTest(testEl) :
 const test = params.has("test") && !overlayTest ? new GateTest(testEl) : null;
 const renderer = new WebGLRenderer(document.getElementById("garment") as HTMLCanvasElement);
 const fitter = new Fitter();
-const realistic = new Realistic(
-  document.getElementById("realistic") as HTMLVideoElement,
-  document.getElementById("realistic-badge")!,
-  () => camera.mediaStream,
-);
 
 let handle = 0;
 let frame = 0;
@@ -77,7 +71,6 @@ const camera = new Camera(
   video,
   (status: CameraStatus) => {
     if (status !== "live") setGuide(status === "lost" ? "Camera disconnected · reconnecting…" : "Connecting to the camera…");
-    if (status === "lost") realistic.cameraLost();
   },
   () => {
     if (handle) video.cancelVideoFrameCallback(handle);
@@ -135,10 +128,9 @@ function onFrame(now: number) {
     worldFilter.reset();
   }
   body.update(tracker.found ? smooth : null, tracker.visibility, W, H, timestamp);
-  realistic.update(body.state, shownId);
 
   ctx.drawImage(video, 0, 0, W, H);
-  const show = garmentOn && !realistic.showing;
+  const show = garmentOn;
   const fit = fitter.update(smooth, body.state, now, show && !mode3d);
   renderer.draw(fit);
   tryOn3d?.update(smooth, smoothWorld, tracker.visibility, body.state, now, show && mode3d);
@@ -155,7 +147,7 @@ function onFrame(now: number) {
     coveragePct: Math.round(tracker.coverage * 1000) / 10,
     camera: camera.status,
     video: `${video.videoWidth}x${video.videoHeight}`,
-    garment: realistic.showing ? "realistic" : !garmentOn ? "off" : mode3d ? `3d:${tryOn3d?.shownId ?? "loading"}` : (shownId ?? "loading"),
+    garment: !garmentOn ? "off" : mode3d ? `3d:${tryOn3d?.shownId ?? "loading"}` : (shownId ?? "loading"),
   });
 }
 
@@ -227,7 +219,6 @@ function start3d() {
 window.addEventListener("keydown", (e) => {
   if (e.key === "f") void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
   if (e.key === "g") garmentOn = !garmentOn;
-  if (e.key === "r" && !e.repeat) realistic.toggle();
   if (e.key === "3" && !e.repeat) {
     mode3d = !mode3d;
     if (mode3d) start3d();
@@ -245,5 +236,4 @@ window.addEventListener("keydown", (e) => {
 void tracker.init().catch((error) => setGuide((trackerError = `Tracking failed to load: ${error}`)));
 void camera.open();
 void loadCatalog().catch((error) => showName(`Garments failed to load: ${error}`));
-if (params.has("realistic")) realistic.toggle();
 if (mode3d) start3d();

@@ -70,23 +70,6 @@ export const FIT = {
   partialGraceMs: 1000,
 };
 
-// Realistic mode: Decart's cloud Lucy virtual try-on, billed per second while the camera streams to it.
-export const REALISTIC = {
-  model: "lucy-vton-3.6",
-  dollarsPerSecond: 0.02,
-  // Disconnect once nobody has been in frame this long; reconnect when someone is tracked again.
-  absentMs: 15_000,
-  // Continuous streaming stops here until R is pressed again. Also the token's server-side session limit (+ margin).
-  maxStreamMs: 10 * 60_000,
-  // Decart's own prompt enhancer rewrites our short garment.json description.
-  enhancePrompt: true,
-  // Garment reference: the cutout centered on a white square of this size.
-  imageSize: 1024,
-  connectAttempts: 3,
-  retryMs: 3000,
-  messageMs: 10_000,
-} as const;
-
 // 3D try-on (src/three/). Metres are in the model's canonical frame (model-meta.ts); "span" is the body's
 // shoulder-joint span (landmarks 11–12).
 export const TRY_ON_3D = {
