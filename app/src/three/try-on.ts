@@ -94,7 +94,8 @@ export class TryOn3D {
 
   async loadCatalog() {
     this.ids = (await (await fetch("/models3d/index.json", { cache: "no-store" })).json()) as string[];
-    if (this.ids.length) await this.show(0);
+    this.index = Math.max(this.ids.indexOf(new URLSearchParams(location.search).get("model") ?? ""), 0);
+    if (this.ids.length) await this.show(this.index);
     else this.onName("No 3D models");
   }
 
