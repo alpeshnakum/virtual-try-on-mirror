@@ -106,7 +106,7 @@ export class Debug {
       `camera   ${s.camera}`,
       `video    ${s.video}`,
       `garment  ${s.garment}`,
-      "keys     d debug · m mask · f fullscreen · g garment · ←/→ switch · 3 3D · r realistic",
+      "keys     d debug · m mask · f fullscreen · g garment · ←/→ switch · 3 3D",
     ].join("\n");
   }
 }

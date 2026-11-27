@@ -6,13 +6,8 @@
     <title>Try-On Mirror</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: system-ui, sans-serif; }
-      #view, #realistic, #garment, #garment3d, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
-      #realistic, #garment, #garment3d, #overlay { pointer-events: none; }
-      #realistic-badge { position: fixed; top: 16px; right: 16px; max-width: 48vw; padding: 8px 14px; border-radius: 10px;
-        background: rgba(0, 0, 0, 0.65); font: 600 clamp(13px, 1.3vw, 22px)/1.4 system-ui, sans-serif; pointer-events: none; }
-      #realistic-badge.live::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.5em;
-        border-radius: 50%; background: #ef4444; }
-      #realistic-badge.warn { color: #fde047; }
+      #view, #garment, #garment3d, #overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; transform: scaleX(-1); }
+      #garment, #garment3d, #overlay { pointer-events: none; }
       #garment-name { position: fixed; left: 50%; top: 6vh; transform: translateX(-50%); padding: 14px 36px; border-radius: 18px;
         background: rgba(0, 0, 0, 0.55); font-size: clamp(20px, 3.6vw, 56px); font-weight: 700; white-space: nowrap;
         opacity: 0; transition: opacity 0.4s; pointer-events: none; }
@@ -34,11 +29,9 @@
     <canvas id="view" width="1920" height="1080"></canvas>
     <canvas id="garment" width="1920" height="1080"></canvas>
     <canvas id="garment3d" width="1920" height="1080"></canvas>
-    <video id="realistic" playsinline muted hidden></video>
     <canvas id="overlay" width="1920" height="1080"></canvas>
     <div id="garment-name"></div>
     <div id="guide"></div>
-    <div id="realistic-badge" hidden></div>
     <div id="debug" hidden></div>
     <div id="test" hidden></div>
     <video id="video" playsinline muted hidden></video>

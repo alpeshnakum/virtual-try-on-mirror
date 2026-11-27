@@ -2,8 +2,8 @@
 
 A live "magic mirror" for clothes. A phone camera (used as a webcam) films the person standing in front of a monitor. The app tracks their body in real time and draws the selected t-shirt, shirt, hoodie or jacket on them, following their movements.
 
-- **Free:** open-source tools only, no paid APIs. The one exception is the optional, paid [Realistic mode](#realistic-mode-decart).
-- **Offline:** everything runs on the local PC; camera frames never leave the machine (except while Realistic mode is on).
+- **Free:** open-source tools only, no paid APIs.
+- **Offline:** everything runs on the local PC; camera frames never leave the machine.
 - **Runs on modest hardware:** Intel i5-10400 with Intel UHD 630 graphics, no NVIDIA GPU needed.
 
 ## Status
@@ -20,7 +20,7 @@ npm run gate         # guided Phase 1 test: stand still, then walk out and back 
 npm run dev          # app server: http://localhost:5173 on this PC, and http://<PC-IP>:5173 for phones on the Wi-Fi
 ```
 
-Keys: `d` debug overlay · `m` person mask · `f` full screen · `r` Realistic mode (paid, see below).
+Keys: `d` debug overlay · `m` person mask · `f` full screen.
 
 **On a phone on the same Wi-Fi (e.g. iPhone):** run `npm run dev` and open the "Phone on the Wi-Fi" address it prints, e.g. `http://192.168.29.26:5173/?debug`.
 - The phone is switched to `https://…:5174` automatically, because phone browsers only allow the camera on https pages.
@@ -28,24 +28,6 @@ Keys: `d` debug overlay · `m` person mask · `f` full screen · `r` Realistic m
 - Phones use the front camera; add `?camera=back` for the back camera.
 - The editor's Save only works from this PC.
 - An Android phone on USB can use `npm run phone` instead, which needs no certificate.
-
-## Realistic mode (Decart)
-
-An optional, **paid** mode. Instead of the 2D overlay, the camera video is streamed to Decart's cloud model Lucy virtual try-on (`lucy-vton-3.6`), which sends back live AI video of the person wearing the selected garment. It looks much more like real clothing when the person turns or moves, but it needs internet and costs money. The free 2D overlay keeps working offline and is the automatic fallback.
-
-1. Create an account at [platform.decart.ai](https://platform.decart.ai) and create a key under **API keys** (new accounts get free test credits).
-2. Put the key into `app/.env` (git-ignored; create the file). No restart needed:
-   ```
-   DECART_API_KEY=your-key-here
-   ```
-3. Run the app (`npm run mirror` or `npm run dev`) and press `r`, or open it with `?realistic` (e.g. on a phone).
-
-- **Cost:** $0.02 per second of streaming (≈ $1.20 per minute, ≈ $72 per hour). The badge in the top-right corner shows the seconds streamed and the estimated cost since the page was opened.
-- **Cost control:** it streams only while someone is in front of the camera. After 15 s with nobody in frame it disconnects ("paused — step into the frame") and reconnects when a person is tracked again. After 10 minutes of continuous streaming it stops until `r` is pressed again. The limits are `REALISTIC` in `app/src/config.ts`.
-- **Privacy:** while the badge shows a red dot, camera video is sent to Decart's servers. Nothing is sent while Realistic mode is off or paused.
-- **API key:** the key stays in `app/.env` on this PC. For each connection the app's dev server mints a short-lived client token (60 s, valid only for this model and this page's address) at `/__api/decart-token`, so the browser never sees the key. Never commit `.env` or put the key in code or docs. Realistic mode therefore needs the app's own server; a static `vite build` has no token endpoint.
-- **Garments:** the selected garment's cutout is sent as a reference photo on white, with a short description built from its `garment.json` (`color`, `design`, type, sleeve). `←`/`→` switch garments without reconnecting.
-- **Problems** (no key, key rejected, out of credits, network) are shown in the badge, and the mirror falls back to the 2D overlay.
 
 ## 3D try-on test (three.js)
 

@@ -250,6 +250,16 @@ Chronological log of every working session: what was asked, what was done, decis
   - Our overlay and 3D modes draw geometry over the camera image, with no cloth simulation and no matched lighting. That can't look real on this PC.
   - Our Realistic mode already uses the same Decart model (`lucy-vton-3.6`). It is blocked only on `DECART_API_KEY`: `app/.env` does not exist yet.
 
+- User: Decart is paid, don't use it. Asked them to choose a free path (both: better live 3D + AI snapshot) and what to do with the unused Realistic mode code (remove).
+- Removed Realistic mode: `app/src/realistic/`, the token endpoint in `vite.config.ts`, `REALISTIC` config, the `r` key and badge, `camera.mediaStream`, `@decartai/sdk`. Type-check, build, and 2D and 3D runs on the fake camera are OK.
+- The dev server on 5173 (pid 45526) stopped while the package was being removed; restarted with `npm run dev`.
+- User's new requirement: the owner gives only a garment image. The app says whether it is valid; if it is, it processes the image itself and makes the garment work. First, back up the whole project.
+- Backup: `~/Documents/local/virtual-try-on-platform-27Nov2026.zip` (1.8 GB, everything including git history, node_modules and the rembg venv; `zip -T` OK). Named like the owner's other backups (`erp-24Aug2026.zip`).
+- Plan: decision 11 + Phase 2b in `docs/project-plan.md`.
+
+**Decisions**
+- Decart is rejected for good: CLAUDE.md now says zero cost with no exceptions.
+- Validation runs locally: zero-shot CLIP (MIT) via onnxruntime, without torch, so the venv stays small. No garment-landmark model, because DeepFashion2-trained ones are research-only, so anchors come from the outline geometry.
+
 **Pending**
-- Same as Session 4.
-- Owner: Decart account + `DECART_API_KEY` in `app/.env`, then a first real Realistic session.
+- Phase 2b build. Real-camera sessions are still pending from Sessions 3–4.

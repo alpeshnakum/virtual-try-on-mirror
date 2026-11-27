@@ -1,6 +1,6 @@
 # Phase 3 Report — Core Overlay MVP: Half-Sleeve T-Shirts
 
-Status: **in progress** (started 2026-11-25). The overlay works on test clips at 28–30 fps. On 2026-11-25 the user compared it with Decart's Anywear and chose to add a **Realistic mode** on Decart's cloud AI; the overlay stays as the free offline fallback.
+Status: **in progress** (started 2026-11-25). The overlay works on test clips at 28–30 fps. On 2026-11-25 the user compared it with Decart's Anywear and chose to add a **Realistic mode** on Decart's cloud AI; the overlay stays as the free offline fallback. On 2026-11-27 the owner rejected Decart because it is paid, and Realistic mode was removed.
 
 ## Overlay (`app/src/render/`)
 - `fit.ts` (`Fitter`):
