@@ -245,5 +245,11 @@ Chronological log of every working session: what was asked, what was done, decis
 **Decisions**
 - A URL parameter instead of a touch gesture: phones have no arrow keys, and a URL is what the user asked for.
 
+- User asked what Decart's Anywear has that we lack: it works with any garment image and its clothes look real (texture, wrinkles, movement). Answered:
+  - Anywear is a generative video model on cloud GPUs. It redraws every frame with the person wearing the garment, so a single reference image is enough and cloth behaviour comes from training data.
+  - Our overlay and 3D modes draw geometry over the camera image, with no cloth simulation and no matched lighting. That can't look real on this PC.
+  - Our Realistic mode already uses the same Decart model (`lucy-vton-3.6`). It is blocked only on `DECART_API_KEY`: `app/.env` does not exist yet.
+
 **Pending**
 - Same as Session 4.
+- Owner: Decart account + `DECART_API_KEY` in `app/.env`, then a first real Realistic session.
